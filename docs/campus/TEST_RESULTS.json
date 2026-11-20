@@ -1,0 +1,140 @@
+{
+  "stage": 1,
+  "productionChanges": false,
+  "pushed": false,
+  "deployed": false,
+  "unitIntegration": {
+    "editorial": {
+      "originalSecurityValidation": 10,
+      "filesSources": 18,
+      "campusContract": 20,
+      "total": 48
+    },
+    "website": {
+      "adSafety": 47,
+      "originalNavigator": 25,
+      "editorialDataBoundary": 8,
+      "staticImporter": 4,
+      "total": 84
+    },
+    "total": 132,
+    "failures": 0
+  },
+  "browserGroups": {
+    "originalEditorial": 14,
+    "filesInspector": 21,
+    "campusManager": 9,
+    "campusMigrationStorageKeyboard": 6,
+    "crossProjectPublicNavigator": 4,
+    "originalPublicDesktopMobile": 2,
+    "total": 56,
+    "failures": 0
+  },
+  "responsive": {
+    "originalEditorialChecks": 48,
+    "newManagerWidths": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "publicRegressionViewports": [
+      [
+        1440,
+        1100
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "sourceLibraryViewer": "Four widths plus two short-height viewports; existing suite also tests docked/mobile views",
+    "physicalDevicesTested": false
+  },
+  "build": {
+    "editorial": "Buildless static source; syntax check passed",
+    "website": "Next.js production static build passed, 38 generated pages; static checker: 35 HTML documents, 73 local assets, 65 valid JSON-LD blocks"
+  },
+  "xlsx": "Individual and consolidated XLSX independently parsed by openpyxl 3.1.5; 25 columns, explicit string cells, no formulas.",
+  "accessibility": [
+    {
+      "view": "Files library \u2014 light",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "view": "Docked inspector \u2014 light",
+      "violations": 0,
+      "incomplete": 2
+    },
+    {
+      "view": "Mobile inspector \u2014 light",
+      "violations": 0,
+      "incomplete": 2
+    },
+    {
+      "view": "Docked inspector \u2014 dark",
+      "violations": 0,
+      "incomplete": 2
+    },
+    {
+      "view": "Editorial desktop light",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "view": "Editorial mobile light",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "view": "Editorial mobile dark",
+      "violations": 0,
+      "incomplete": 1
+    },
+    {
+      "view": "Public approved directory",
+      "violations": 0,
+      "incomplete": 1
+    }
+  ],
+  "commands": {
+    "editorial": [
+      "npm run check",
+      "npm test",
+      "npm run test:browser",
+      "npm run test:files",
+      "PLAYWRIGHT_BROWSERS_PATH=/tmp/nipsa-video-runtime npm run test:campus"
+    ],
+    "website": [
+      "node tests/ad-url-safety.test.mjs",
+      "node tests/campus-navigator.test.mjs",
+      "npm run test:campus",
+      "npm run build",
+      "npm run check:export",
+      "CAMPUS_REVIEW_DIR=evidence/campus-regression node scripts/campus-navigator-browser-smoke.mjs"
+    ]
+  },
+  "testEnvironment": {
+    "node": "24.19.0",
+    "python": "3.12.14",
+    "browser": "Chromium 154 headless; isolated temporary browser profiles",
+    "playwright": "1.62.0",
+    "newApplicationDependencies": 0
+  },
+  "remaining": "Geolocation/permissions, actual verified route graph/entrance selection, advanced offline navigation, field evidence, physical-device checks and final production-readiness remain Stage 2. No verified campus coordinates/photos were supplied; approved static feed is empty.",
+  "resolvedDuringTesting": [
+    "Navigation initialization timing",
+    "Explicit form labels for populated controls",
+    "Static sharing anchor validation",
+    "Approved-data React memo refresh",
+    "Source ID namespace collision",
+    "Navigator secondary text contrast/readability",
+    "Drafts can retain partially entered unreviewed sources"
+  ],
+  "notes": [
+    "Node --test in this runtime reports isolated test-file wrappers; individual unit counts above come from direct test-file execution, not wrapper counts.",
+    "Axe incomplete checks require manual review; passing scans do not establish complete accessibility conformance.",
+    "Folder-saving tests use the native API interface with controlled test handles for success/cancel/disk failure; physical native folder-picker confirmation remains device validation."
+  ]
+}

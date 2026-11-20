@@ -14,7 +14,7 @@
   display:inline-flex;
   align-items:center;
   gap:9px;
-  font-size:11px;
+  font-size:14px;
   font-weight:700;
   color:#20734f;
   letter-spacing:.3px;
@@ -50,10 +50,10 @@
   margin:0;
 }
 .heroNote {
-  font-size:10px;
+  font-size:14px;
   font-weight:600;
   letter-spacing:.4px;
-  color:#779184;
+  color:#486553;
   margin:20px 0 0;
 }
 .heroNote span {
@@ -78,8 +78,8 @@
   font-weight:500;
 }
 .heroAside p {
-  font-size:11px;
-  color:#728779;
+  font-size:14px;
+  color:#486553;
   line-height:1.8;
   margin:14px 0 0;
 }
@@ -97,7 +97,7 @@
   font-size:19px;
 }
 .researchNote p {
-  font-size:11px;
+  font-size:14px;
   line-height:1.8;
   margin:0;
 }
@@ -122,9 +122,9 @@
   padding:22px 18px 15px;
 }
 .eyebrow {
-  font-size:8px;
+  font-size:14px;
   letter-spacing:1.35px;
-  color:#6c907b;
+  color:#486553;
   font-weight:700;
 }
 .directoryHead h2,.mapHeading h2 {
@@ -136,8 +136,8 @@
   font-weight:600;
 }
 .directoryHead p {
-  font-size:11px;
-  color:#7a8e81;
+  font-size:14px;
+  color:#486553;
   line-height:1.5;
   margin:0;
 }
@@ -151,7 +151,7 @@
   display:flex;
   flex-direction:column;
   gap:6px;
-  font-size:10px;
+  font-size:14px;
   font-weight:600;
   color:#5b7464;
   min-width:0;
@@ -165,7 +165,7 @@
   color:#244b35;
   background:#fbfdfb;
   font-family:inherit;
-  font-size:11px;
+  font-size:14px;
   box-sizing:border-box;
 }
 .filters input::placeholder {
@@ -185,9 +185,9 @@
   gap:9px;
 }
 .filters>small {
-  font-size:9px;
+  font-size:14px;
   line-height:1.6;
-  color:#809483;
+  color:#486553;
 }
 .resultsHeading {
   display:flex;
@@ -197,9 +197,9 @@
   gap:8px;
 }
 .resultsHeading p {
-  font-size:10px;
+  font-size:14px;
   margin:0;
-  color:#7c9180;
+  color:#486553;
 }
 .textButton {
   font-family:inherit;
@@ -208,7 +208,7 @@
   color:#207d4e;
   text-decoration:underline;
   text-underline-offset:3px;
-  font-size:10px;
+  font-size:14px;
   padding:5px 0;
   cursor:pointer;
   min-height:30px;
@@ -249,21 +249,21 @@
   flex:1;
 }
 .recordCard small {
-  font-size:8px;
+  font-size:14px;
   letter-spacing:.8px;
   text-transform:uppercase;
-  color:#5b8a6a;
+  color:#486553;
 }
 .recordCard strong {
   font-family:'Space Grotesk',sans-serif;
-  font-size:13px;
+  font-size:14px;
   line-height:1.4;
   font-weight:600;
 }
 .recordCard>span>span {
-  font-size:9px;
+  font-size:14px;
   line-height:1.6;
-  color:#7b8e7e;
+  color:#486553;
 }
 .recordCard>span:last-child {
   font-size:14px;
@@ -293,7 +293,7 @@
   max-width:240px;
 }
 .count {
-  font-size:8px;
+  font-size:14px;
   white-space:nowrap;
   color:#3b7b50;
   background:#edf7ef;
@@ -329,15 +329,15 @@
 }
 .mapConsent p {
   max-width:285px;
-  font-size:11px;
+  font-size:14px;
   line-height:1.9;
-  color:#738b77;
+  color:#486553;
   margin:0 0 20px;
 }
 .mapConsent small {
-  font-size:9px;
+  font-size:14px;
   line-height:1.7;
-  color:#829787;
+  color:#486553;
   max-width:260px;
   margin-top:14px;
 }
@@ -346,7 +346,7 @@
   align-items:center;
   justify-content:center;
   gap:16px;
-  font-size:11px;
+  font-size:14px;
   font-weight:600;
   background:#17633d;
   border:1px solid #17633d;
@@ -367,7 +367,7 @@
   z-index:0;
 }
 .mapNotice {
-  font-size:11px;
+  font-size:14px;
   line-height:1.8;
   margin:0;
   padding:14px 18px;
@@ -378,9 +378,9 @@
   margin:0;
 }
 .mapCaption {
-  font-size:9px;
+  font-size:14px;
   line-height:1.7;
-  color:#6f8776;
+  color:#486553;
   padding:10px 15px;
   margin:0;
   background:#f7fbf7;
@@ -392,8 +392,8 @@
   gap:8px;
   flex-wrap:wrap;
   padding:14px 15px;
-  font-size:8px;
-  color:#789281;
+  font-size:14px;
+  color:#486553;
 }
 .mapFoot>span {
   display:flex;
@@ -426,15 +426,15 @@
   font-weight:400;
 }
 .detailVisual p {
-  font-size:9px;
-  color:#899e89;
+  font-size:14px;
+  color:#486553;
   margin:12px 0;
 }
 .details>small {
   display:block;
-  font-size:9px;
+  font-size:14px;
   padding:8px 16px;
-  color:#718976;
+  color:#486553;
 }
 .detailBody {
   padding:20px 18px;
@@ -448,9 +448,9 @@
   margin:10px 0 14px;
 }
 .detailBody>p {
-  font-size:11px;
+  font-size:14px;
   line-height:1.9;
-  color:#6c8372;
+  color:#486553;
   margin:16px 0;
 }
 .badges {
@@ -459,14 +459,14 @@
   gap:6px;
 }
 .badges span {
-  font-size:8px;
+  font-size:14px;
   color:#577e60;
   border:1px solid #d8e9dc;
   border-radius:20px;
   padding:5px 8px;
 }
 .badges span:last-child {
-  color:#8b7544;
+  color:#765f2b;
   border-color:#ebdfc6;
   background:#fffcf5;
 }
@@ -476,15 +476,15 @@
   border-left:2px solid #8dbb92;
   border-radius:0 5px 5px 0;
   color:#627958;
-  font-size:10px;
+  font-size:14px;
   line-height:1.7;
 }
 .positionNote strong {
-  font-size:10px;
+  font-size:14px;
 }
 .positionNote p {
   margin:5px 0 0;
-  font-size:9px;
+  font-size:14px;
 }
 .facts {
   margin:20px 0;
@@ -494,20 +494,20 @@
   border-bottom:1px solid #edf2eb;
 }
 .facts dt {
-  font-size:8px;
+  font-size:14px;
   letter-spacing:.5px;
   text-transform:uppercase;
-  color:#7d927f;
+  color:#486553;
   margin-bottom:5px;
 }
 .facts dd {
-  font-size:10px;
+  font-size:14px;
   line-height:1.6;
   margin:0;
   color:#4c6b51;
 }
 .sourceTitle {
-  font-size:11px;
+  font-size:14px;
   margin:20px 0 12px;
   font-family:'Space Grotesk',sans-serif;
 }
@@ -519,16 +519,16 @@
   gap:13px;
 }
 .sources a {
-  font-size:10px;
+  font-size:14px;
   line-height:1.6;
   color:#297c4d;
   text-underline-offset:3px;
 }
 .sources small {
   display:block;
-  font-size:8px;
+  font-size:14px;
   line-height:1.8;
-  color:#8a9a88;
+  color:#486553;
   margin-top:4px;
 }
 .empty {
@@ -544,9 +544,9 @@
   margin:0 0 12px;
 }
 .empty p {
-  font-size:11px;
+  font-size:14px;
   line-height:1.8;
-  color:#7d927f;
+  color:#486553;
 }
 .mobileTabs {
   display:none;
@@ -566,13 +566,13 @@
 }
 .roadmap strong {
   display:block;
-  font-size:11px;
+  font-size:14px;
   margin:4px 0 12px;
 }
 .roadmap p {
-  font-size:10px;
+  font-size:14px;
   line-height:1.9;
-  color:#7a8e7c;
+  color:#486553;
   margin:0;
 }
 .marker {
@@ -661,11 +661,11 @@
     display:none;
   }
   .lead {
-    font-size:12px;
+    font-size:14px;
     line-height:1.9;
   }
   .previewBadge {
-    font-size:9px;
+    font-size:14px;
     max-width:100%;
     box-sizing:border-box;
   }
@@ -675,7 +675,7 @@
     margin-bottom:18px;
   }
   .researchNote p {
-    font-size:10px;
+    font-size:14px;
   }
   .workspace {
     grid-template-columns:1fr;
@@ -706,7 +706,7 @@
     border:0;
     border-radius:5px;
     padding:11px;
-    font-size:12px;
+    font-size:14px;
     color:#57745c;
     min-height:44px;
     cursor:pointer;
@@ -736,7 +736,7 @@
     font-size:25px;
   }
   .detailBody>p {
-    font-size:12px;
+    font-size:14px;
   }
   .facts {
     display:grid;
@@ -762,16 +762,16 @@
   }
   .filters input,.filters select {
     min-height:44px;
-    font-size:12px;
+    font-size:14px;
   }
   .recordCard strong {
     font-size:15px;
   }
   .recordCard>span>span {
-    font-size:10px;
+    font-size:14px;
   }
   .recordCard small {
-    font-size:9px;
+    font-size:14px;
   }
 }
 @media(prefers-reduced-motion:reduce) {
@@ -826,3 +826,13 @@
     grid-row: auto;
   }
 }
+
+.shareBar {display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin:1rem 0;color:var(--foreground);font-size:.9rem;}
+.shareBar a {text-decoration:underline;overflow-wrap:anywhere;}
+
+/* Readable controls and WCAG AA secondary text retain the existing green palette. */
+.lead,.detailBody>p,.mapConsent p,.empty p{font-size:16px}
+.filters input,.filters select{font-size:16px}
+.filters input::placeholder{color:#586e5f}
+.filterPair{grid-template-columns:minmax(0,1fr)}
+.facts dd,.sources a,.shareBar a{overflow-wrap:anywhere}

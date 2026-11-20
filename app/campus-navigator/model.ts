@@ -43,7 +43,7 @@ export function getDirectionsUrl(record: CampusRecord, sources: Source[]) {
 export function filterCampusRecords(records: CampusRecord[], filters: DirectoryFilters) {
   const query = filters.query.trim().toLocaleLowerCase();
   return records.filter(record =>
-    (!query || [record.name, record.description, record.faculty, record.department].filter(Boolean).join(" ").toLocaleLowerCase().includes(query)) &&
+    (!query || [record.name, record.description, record.faculty, record.department, record.service, ...(record.aliases || [])].filter(Boolean).join(" ").toLocaleLowerCase().includes(query)) &&
     (filters.category === "All categories" || record.category === filters.category) &&
     (filters.faculty === "All faculties" || record.faculty === filters.faculty) &&
     (filters.department === "All departments" || record.department === filters.department) &&
@@ -72,7 +72,7 @@ export function validateCampusData(records: CampusRecord[], sources: Source[]) {
     if (record.position && (!isMappable(record, sources) || !validDate(record.position.verifiedOn))) errors.push(`Unverified position: ${record.id}`);
     if (record.position?.usableForDirections && record.position.precision === "university") errors.push(`University point cannot direct to a building: ${record.id}`);
     for (const photo of record.photographs) {
-      if (!/^\/campus-navigator\/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp|avif)$/i.test(photo.src) || !photo.alt || !photo.credit || !photo.license || !sources.some(source => source.id === photo.sourceId && source.access === "reviewed")) errors.push(`Unlicensed or unsafe photograph: ${record.id}`);
+      if (!/^\/campus-navigator\/(?:photos\/[a-z0-9-]+\/)?[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp|avif)$/i.test(photo.src) || !photo.alt || !photo.credit || !photo.license || !sources.some(source => source.id === photo.sourceId && source.access === "reviewed")) errors.push(`Unlicensed or unsafe photograph: ${record.id}`);
     }
     for (const landmark of record.landmarks) if (!landmark.name || !landmark.sourceIds.length || landmark.sourceIds.some(id => !sources.some(source => source.id === id && source.access === "reviewed"))) errors.push(`Unverified landmark: ${record.id}`);
   }

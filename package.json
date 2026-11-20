@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --test tests/*.test.mjs",
-    "check:export": "node scripts/check-static-export.mjs"
+    "check:export": "node scripts/check-static-export.mjs",
+    "preview:static": "python scripts/preview-static.py",
+    "test:campus": "node tests/campus-editorial.test.mjs && node tests/campus-import.test.mjs"
   },
   "dependencies": {
     "leaflet": "1.9.4",

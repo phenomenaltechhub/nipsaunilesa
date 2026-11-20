@@ -29,6 +29,12 @@ export type CampusRecord = {
   department: string | null;
   sourceIds: string[];
   position: Position | null;
+  aliases?: string[];
+  service?: string;
+  facilities?: string[];
+  contact?: {email:string;phone:string;url:string};
+  openingHours?: string;
+  revision?: number;
   photographs: { src: string; alt: string; credit: string; license: string; sourceId: string }[];
   landmarks: { name: string; sourceIds: string[] }[];
   accessibility: string | null;

@@ -34,3 +34,7 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Campus Navigator approved Editorial data — Stage 1
+
+The Navigator consumes validated static data from `public/campus-navigator/data/locations.v1.json`. No verified campus positions were provided; the current approved feed is empty and the existing candidate directory is preserved. See [setup and approved-data import](docs/campus/STAGE_1_HANDOFF.md), [shared data contract](docs/campus/DATA_FORMAT.md) and [retained Stage 2 scope](docs/campus/STAGE_2.md). `npm run test:campus` checks the new data boundary/importer, and `npm run preview:static` serves an existing build locally on port 4174. No backend, push or deployment is enabled by these commands.
