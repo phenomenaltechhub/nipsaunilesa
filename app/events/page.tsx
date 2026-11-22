@@ -1,3 +1,4 @@
+import EditorialBody from "../components/editorial-body";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "../components/site-header";
@@ -23,6 +24,8 @@ export default function EventsPage() {
       <Header currentPath="/events" />
 
       <main className="page-main container">
+<EditorialBody path="/events">
+
         <section className="page-hero">
           <div className="page-hero-grid">
             <div>
@@ -78,7 +81,9 @@ export default function EventsPage() {
             );
           })}
         </section>
-      </main>
+
+</EditorialBody>
+</main>
       <Footer currentPath="/events" />
     </div>
   );

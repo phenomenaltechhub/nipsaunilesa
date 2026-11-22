@@ -1,0 +1,69 @@
+{
+  "screenshots": [
+    {
+      "name": "desktop-main.png",
+      "description": "Main directory-first view with verification counts"
+    },
+    {
+      "name": "desktop-search.png",
+      "description": "Search results and matching directory entry"
+    },
+    {
+      "name": "desktop-no-results.png",
+      "description": "Empty search results and reset action"
+    },
+    {
+      "name": "desktop-category-filter.png",
+      "description": "Department category filter"
+    },
+    {
+      "name": "desktop-verified-filter-empty.png",
+      "description": "Verified-only filter honestly shows no verified records"
+    },
+    {
+      "name": "desktop-selected-details.png",
+      "description": "Selected candidate with source notes and missing information disclosed"
+    },
+    {
+      "name": "desktop-map-empty.png",
+      "description": "Informative mapping status without misleading navigation controls"
+    },
+    {
+      "name": "mobile-main.png",
+      "description": "Main directory-first view with verification counts"
+    },
+    {
+      "name": "mobile-search.png",
+      "description": "Search results and matching directory entry"
+    },
+    {
+      "name": "mobile-no-results.png",
+      "description": "Empty search results and reset action"
+    },
+    {
+      "name": "mobile-category-filter.png",
+      "description": "Department category filter"
+    },
+    {
+      "name": "mobile-verified-filter-empty.png",
+      "description": "Verified-only filter honestly shows no verified records"
+    },
+    {
+      "name": "mobile-selected-details.png",
+      "description": "Selected candidate with source notes and missing information disclosed"
+    },
+    {
+      "name": "mobile-map-empty.png",
+      "description": "Informative mapping status without misleading navigation controls"
+    },
+    {
+      "name": "mobile-return-directory.png",
+      "description": "Return from Map to Directory with selected record preserved"
+    }
+  ],
+  "verifiedEntries": 0,
+  "candidates": 2,
+  "markers": 0,
+  "thirdPartyRequestsBlocked": true,
+  "note": "Actual production-export screenshots; fonts may fall back because third-party fonts are blocked. No campus location data was fabricated."
+}

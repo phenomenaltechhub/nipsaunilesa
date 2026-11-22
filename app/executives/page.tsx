@@ -1,3 +1,4 @@
+import EditorialBody from "../components/editorial-body";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "../components/site-header";
@@ -20,6 +21,8 @@ export default function ExecutivesPage() {
       <Header currentPath="/executives" />
 
       <main className="page-main container">
+<EditorialBody path="/executives">
+
         <section className="executive-directory" aria-labelledby="executives-page-title">
           <div className="homepage-executive-heading">
             <p className="eyebrow">03 / OUR EXECUTIVE COUNCIL</p>
@@ -31,7 +34,9 @@ export default function ExecutivesPage() {
           </div>
           <ExecutiveShowcase people={executives} />
         </section>
-      </main>
+
+</EditorialBody>
+</main>
       <Footer currentPath="/executives" />
     </div>
   );

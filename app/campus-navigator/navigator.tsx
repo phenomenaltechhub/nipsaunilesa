@@ -57,23 +57,22 @@ export default function Navigator() {
   const [dataError,setDataError] = useState(false);
   const [retry,setRetry] = useState(0);
   const [shareStatus,setShareStatus] = useState("");
+  const [filters, setFilters] = useState(emptyFilters);
+  const [selectedId, setSelectedId] = useState<string | null>(campusRecords[0]?.id ?? null);
+  const [view, setView] = useState<"list" | "map">("list");
   useEffect(() => {
     const controller=new AbortController(); let disposed=false;
     const timer=setTimeout(()=>controller.abort(),12000);
-    setDataError(false); setDataStatus("Loading approved location data…");
     loadEditorialData(controller.signal).then(data=>{
       if(disposed)return;
       const ids=new Set(data.records.map(record=>record.id));
       setCampusRecords([...data.records,...seedRecords.filter(record=>!ids.has(record.id))]);
       setCampusSources([...data.sources,...seedSources]);
       setDataStatus(`${data.records.length} approved location records loaded. Source data exported ${new Date(data.exportedAt).toLocaleDateString()}.`);
-      const hash=new URLSearchParams(window.location.hash.slice(1)).get("location");if(hash)setSelectedId(hash);
+      const hash=(new URLSearchParams(window.location.hash.slice(1)).get("location") || new URLSearchParams(window.location.search).get("record"));if(hash)setSelectedId(hash);
     }).catch(()=>{if(!disposed){setDataError(true);setDataStatus("Approved data is unavailable or invalid. Existing directory notes remain available; reconnect and retry. No new map positions were loaded.");}}).finally(()=>clearTimeout(timer));
     return ()=>{disposed=true;clearTimeout(timer);controller.abort();};
   },[retry]);
-  const [filters, setFilters] = useState(emptyFilters);
-  const [selectedId, setSelectedId] = useState<string | null>(campusRecords[0]?.id ?? null);
-  const [view, setView] = useState<"list" | "map">("list");
   const records = useMemo(() => filterCampusRecords(campusRecords, filters), [filters, campusRecords]);
   const activeId = selectionForResults(selectedId, records);
   const selected = records.find(record => record.id === activeId);
@@ -91,7 +90,7 @@ export default function Navigator() {
 
   return (
     <>
-      <div className={styles.researchNote} role="status"><p>{dataStatus}</p>{dataError && <button className={styles.textButton} onClick={()=>setRetry(value=>value+1)}>Retry location data</button>}</div>
+      <div className={styles.researchNote} role="status"><p>{dataStatus}</p>{dataError && <button className={styles.textButton} onClick={()=>{setDataError(false);setDataStatus("Loading approved location data…");setRetry(value=>value+1);}}>Retry location data</button>}</div>
       {selected && <div className={styles.shareBar}><a href={`#location=${encodeURIComponent(selected.id)}`}>Link to {selected.name}</a><button className={styles.textButton} onClick={async()=>{const url=new URL(window.location.href);url.hash=new URLSearchParams({location:selected.id}).toString();try{await navigator.clipboard.writeText(url.href);setShareStatus("Destination link copied.");}catch{setShareStatus("Use the destination link to copy or share this location.");}}}>Copy destination link</button><span role="status">{shareStatus}</span></div>}
       {campusRecords.some(record => record.verification === "candidate") && <div className={styles.researchNote}><span aria-hidden="true">ⓘ</span><p><strong>Public-source review is pending.</strong> {campusRecords.filter(record => record.verification === "candidate").length} directory records await independent verification. Source access and evidence are listed in each profile. Only geographically verified destinations can appear as pins; no campus markers, photographs or walking routes have been invented.</p></div>}
       <div className={styles.mobileTabs} role="group" aria-label="Navigator view">

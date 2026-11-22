@@ -1,3 +1,5 @@
+import Image from "next/image";
+import EditorialBody from "../components/editorial-body";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "../components/site-header";
@@ -26,6 +28,10 @@ export default function PortalPage() {
       <Header currentPath="/portal" />
 
       <main className="page-main container portal-page">
+<EditorialBody path="/portal">
+<section className="editorial-section editorial-soft" aria-labelledby="pharmaideia-entry"><Image src="/brand/pharmaideia-logo.svg" width="240" height="90" alt="PHARMAIDEIA — approved Book–Molecule Interlock identity"/><h2 id="pharmaideia-entry">Student Portal · PHARMAIDEIA</h2><p>PHARMAIDEIA is NIPSA UNILESA’s dedicated academic application for courses, study planning, practice CBT and student community.</p><p><strong>Public access is not yet confirmed.</strong> The planned application address is app.nipsaunilesa.com.ng. Account registration and launch access will be linked here after the owner authorizes availability.</p></section>
+
+
         <section className="page-hero portal-hero" aria-labelledby="portal-title">
           <div className="page-hero-grid">
             <div>
@@ -179,7 +185,9 @@ export default function PortalPage() {
             <p>The Student Portal will grow as more useful resources and tools are developed. The idea is simple: make it easier for NIPSA students to find what they need, learn more effectively and get the support they need when they need it.</p>
           </section>
         </div>
-      </main>
+
+</EditorialBody>
+</main>
       <Footer currentPath="/portal" />
     </div>
   );

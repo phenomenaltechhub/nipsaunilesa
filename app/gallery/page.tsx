@@ -1,3 +1,4 @@
+import EditorialBody from "../components/editorial-body";
 import type { Metadata } from "next";
 import Header from "../components/site-header";
 import Footer from "../components/site-footer";
@@ -37,6 +38,8 @@ export default function GalleryPage({ initialImageSlug }: { initialImageSlug?: s
       <Header currentPath="/gallery" />
 
       <main className="page-main container">
+<EditorialBody path="/gallery">
+
         <section className="gallery-page-intro page-hero" aria-labelledby="gallery-page-title">
           <div className="gallery-page-intro-copy">
             <p className="page-kicker">Chapter gallery</p>
@@ -55,7 +58,9 @@ export default function GalleryPage({ initialImageSlug }: { initialImageSlug?: s
           collections={galleryCollections}
           initialImageSlug={initialImageSlug}
         />
-      </main>
+
+</EditorialBody>
+</main>
 
       <Footer currentPath="/gallery" />
     </div>

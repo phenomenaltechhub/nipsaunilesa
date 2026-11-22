@@ -38,3 +38,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 ## Campus Navigator approved Editorial data — Stage 1
 
 The Navigator consumes validated static data from `public/campus-navigator/data/locations.v1.json`. No verified campus positions were provided; the current approved feed is empty and the existing candidate directory is preserved. See [setup and approved-data import](docs/campus/STAGE_1_HANDOFF.md), [shared data contract](docs/campus/DATA_FORMAT.md) and [retained Stage 2 scope](docs/campus/STAGE_2.md). `npm run test:campus` checks the new data boundary/importer, and `npm run preview:static` serves an existing build locally on port 4174. No backend, push or deployment is enabled by these commands.
+
+## Editorial / PHARMAIDEIA integration
+
+See [verified integration matrix and setup](docs/integration-review.md). Validated structured page data is prepared through `scripts/import-editorial-pages.mjs`; the public build generates M9-compatible `pharmaideia-content.json` from actual static pages. `Tour` and the honest PHARMAIDEIA portal entry are included. No production changes are authorized by these commands.

@@ -1,3 +1,4 @@
+import EditorialBody from "../components/editorial-body";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "../components/site-header";
@@ -76,6 +77,8 @@ export default function ResourcesPage() {
       <Header currentPath="/resources" />
 
       <main className="page-main container">
+<EditorialBody path="/resources">
+
         <section className="resource-intro page-hero" aria-labelledby="resources-page-title">
           <div className="page-hero-grid resource-intro-grid">
             <div>
@@ -158,7 +161,9 @@ export default function ResourcesPage() {
             })}
           </div>
         </section>
-      </main>
+
+</EditorialBody>
+</main>
 
       <Footer currentPath="/resources" />
     </div>

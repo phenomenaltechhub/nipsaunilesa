@@ -159,7 +159,7 @@ export default function Header({ currentPath = "/" }: { currentPath?: string }) 
         <BrandLink />
         <div className="header-controls">
           <Link className="portal-button" href={portalHref}>
-            Student Portal <Arrow />
+            Student Portal · PHARMAIDEIA <Arrow />
           </Link>
           <button
             ref={menuButtonRef}

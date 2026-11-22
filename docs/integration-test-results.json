@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "unitAndIntegration": {
+    "editorial": {
+      "existing": 48,
+      "newPageSecurityContract": 10,
+      "total": 58
+    },
+    "publicWebsite": {
+      "existingAndCampus": 84,
+      "pageFeed": 3,
+      "total": 87
+    },
+    "pharmaideia": {
+      "fullSuite": 241,
+      "additionalActualProducerRestartWithdrawal": 1,
+      "totalUnique": 242
+    },
+    "totalUnique": 387,
+    "failures": 0
+  },
+  "browser": {
+    "originalEditorialGroups": 14,
+    "filesInspectorGroups": 21,
+    "newPageGroups": 6,
+    "newImageAdministrationGroups": 3,
+    "publicNavigator": "desktop/mobile existing suite passed",
+    "PHARMAIDEIA": [
+      "M9 course/study/planner/Community browser at five widths",
+      "M7 result/resource/cross-client/community/notification workflows",
+      "M8 keyboard/long-message/short/landscape interactions",
+      "PWA four viewport/offline/cache/update/avatar workflows"
+    ]
+  },
+  "newPageAccessibility": [
+    {
+      "view": "Page editor desktop",
+      "violations": [],
+      "incomplete": 1
+    },
+    {
+      "view": "Page editor dark",
+      "violations": [],
+      "incomplete": 1
+    }
+  ],
+  "responsiveWidths": [
+    320,
+    360,
+    390,
+    768,
+    1440
+  ],
+  "protectedPharmaideiaFiles": {
+    "protected_count": 124,
+    "changed": []
+  },
+  "independentPageReceiver": "Downloaded text/card and authorized image releases both applied and built in an isolated copied website; global chrome retained; private review note/source identifiers excluded.",
+  "builds": {
+    "publicWebsite": "36 HTML documents, 77 local assets, 66 valid JSON-LD blocks; Next build/typecheck passed",
+    "PHARMAIDEIA": "35 HTML documents, 72 local assets, 65 valid JSON-LD blocks; build/type/PWA/secret checks passed",
+    "Editorial": "Buildless source syntax and all unit tests passed"
+  },
+  "lint": {
+    "website": "Passed with one pre-existing unused-variable warning in shared/campus-core.mjs",
+    "PHARMAIDEIA": "Passed"
+  },
+  "externalVerification": "No live DNS/provider/hosting/payment/publication/IdP or physical-device testing performed.",
+  "remaining": [
+    "Operational Editorial sessions/MFA/recovery/RBAC service/shared store/publication infrastructure",
+    "Owner hosting/DNS/TLS/roster/provider decisions and approval",
+    "Physical Android/installed PWA/screen reader review",
+    "Live feed/ETag/provider checks and independent security assessment"
+  ],
+  "initialIssuesResolved": [
+    "Page metadata test module resolution",
+    "Existing Navigator hook lint errors",
+    "Keyboard focus for scrollable preview region",
+    "Expected popup-close race in Inspector browser test",
+    "Private page review note excluded from public contract",
+    "Explicit public image checks and immutable asset conflict validation"
+  ],
+  "notes": [
+    "Individual test counts are the unique direct subtests; some sandbox Node test invocations report isolated file-wrapper counts instead.",
+    "Opaque, sandboxed page preview frames deliberately disallow same-origin/script access. Axe scans cover parent controls; manual inner-frame/screen-reader review remains open.",
+    "No deployment, merge, push, DNS, paid service or financial logic change."
+  ],
+  "dependencyAudit": {
+    "publicWebsite": {
+      "total": 0,
+      "remediation": "Next.js/eslint-config-next 16.4.6 and compatible lockfile fixes resolved eight confirmed moderate advisories."
+    },
+    "PHARMAIDEIA": {
+      "total": 0
+    }
+  }
+}

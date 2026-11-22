@@ -21,6 +21,7 @@ const staticPaths = [
   "/executives",
   "/gallery",
   "/portal",
+  "/website-tour",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

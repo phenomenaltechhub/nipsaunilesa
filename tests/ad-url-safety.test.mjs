@@ -122,7 +122,9 @@ test('deceptive social URL renders a generic Visit action', () => {
   assert.ok(html.includes('title="Visit"'));
   assert.ok(!html.includes('is-icon-only'));
 });
-const seoModule = moduleUrl(readFileSync(new URL('../app/seo.ts', import.meta.url), 'utf8'));
+const publishedPagesModule=moduleUrl('export default '+readFileSync(new URL('../content/editorial-pages.json',import.meta.url),'utf8'));
+const pageContentModule=moduleUrl(readFileSync(new URL('../app/page-content.ts',import.meta.url),'utf8').replace("'../content/editorial-pages.json'",JSON.stringify(publishedPagesModule)).replace("'../shared/page-core.mjs'",JSON.stringify(new URL('../shared/page-core.mjs',import.meta.url).href)));
+const seoModule = moduleUrl(readFileSync(new URL('../app/seo.ts', import.meta.url), 'utf8').replace('"./page-content"',JSON.stringify(pageContentModule)));
 const jsonLdSource = readFileSync(new URL('../app/components/seo-json-ld.tsx', import.meta.url), 'utf8')
   .replace('"../seo"', JSON.stringify(seoModule));
 const { StructuredData } = await import(moduleUrl(jsonLdSource));

@@ -1,4 +1,5 @@
 "use client";
+import EditorialBody from "../components/editorial-body";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -110,6 +111,8 @@ export default function AdsPageContent() {
       <Header currentPath="/ads" />
 
       <main className="page-main ads-page container">
+<EditorialBody path="/ads">
+
         <section className="page-hero ads-hero">
           <div className="page-hero-grid ads-hero-grid">
             <div>
@@ -230,7 +233,9 @@ export default function AdsPageContent() {
             </ul>
           </div>
         </section>
-      </main>
+
+</EditorialBody>
+</main>
 
       <Footer currentPath="/ads" />
     </div>

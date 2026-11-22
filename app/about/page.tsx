@@ -1,3 +1,4 @@
+import EditorialBody from "../components/editorial-body";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "../components/site-header";
@@ -107,6 +108,8 @@ export default function AboutPage() {
       <Header currentPath="/about" />
 
       <main className="page-main container">
+<EditorialBody path="/about">
+
         <section className="page-hero">
           <div className="page-hero-grid">
             <div>
@@ -236,7 +239,9 @@ export default function AboutPage() {
             ))}
           </div>
         </section>
-      </main>
+
+</EditorialBody>
+</main>
       <Footer currentPath="/about" />
     </div>
   );

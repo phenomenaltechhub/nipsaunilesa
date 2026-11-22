@@ -1,3 +1,4 @@
+import EditorialBody from "../components/editorial-body";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "../components/site-header";
@@ -61,6 +62,8 @@ export default function CommunityPage() {
       <Header currentPath="/community" />
 
       <main className="page-main container">
+<EditorialBody path="/community">
+
         <section className="page-hero">
           <div className="page-hero-grid">
             <div>
@@ -167,7 +170,9 @@ export default function CommunityPage() {
             </article>
           ))}
         </section>
-      </main>
+
+</EditorialBody>
+</main>
       <Footer currentPath="/community" />
     </div>
   );

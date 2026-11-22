@@ -1,3 +1,4 @@
+import EditorialBody from "../components/editorial-body";
 import type { Metadata } from "next";
 import Header from "../components/site-header";
 import Footer from "../components/site-footer";
@@ -106,6 +107,8 @@ export default function ContactPage() {
       <Header currentPath="/contact" />
 
       <main className="page-main container">
+<EditorialBody path="/contact">
+
         <section className="page-hero contact-hero">
           <div className="page-hero-grid contact-hero-grid">
             <div className="contact-hero-copy">
@@ -173,7 +176,9 @@ export default function ContactPage() {
             <SocialLinkGroup />
           </div>
         </section>
-      </main>
+
+</EditorialBody>
+</main>
       <Footer currentPath="/contact" />
     </div>
   );

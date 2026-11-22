@@ -9,5 +9,6 @@ export const navItems = [
   { label: "Gallery", href: "/gallery" },
   { label: "Campus Navigator", href: "/campus-navigator" },
   { label: "Student Ads", href: "/ads" },
+  { label: "Tour", href: "/website-tour" },
   { label: "Contact", href: "/contact" },
 ] as const;

@@ -1,0 +1,3 @@
+'use client';
+import {useState} from 'react';
+export default function EditorialVideo({src,title}:{src:string;title:string}){const [loaded,setLoaded]=useState(false);return loaded?<iframe title={title} src={src} loading="lazy" sandbox="allow-scripts allow-same-origin allow-presentation" allow="fullscreen; picture-in-picture" referrerPolicy="no-referrer" allowFullScreen style={{width:'100%',aspectRatio:'16 / 9',border:0}}/>:<div><p>This video connects to the approved YouTube privacy-enhanced player when loaded.</p><button className="button secondary" onClick={()=>setLoaded(true)}>Load {title}</button></div>}

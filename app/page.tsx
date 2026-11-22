@@ -1,3 +1,4 @@
+import EditorialBody from "./components/editorial-body";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "./components/site-header";
@@ -45,6 +46,8 @@ export default function Home() {
       <Header currentPath="/" />
 
       <main id="home">
+<EditorialBody path="/">
+
         <section className="hero container">
           <div className="hero-copy">
             <p className="eyebrow"><span className="status-dot" /> NIGERIA PHARMACOLOGY STUDENTS&apos; ASSOCIATION</p>
@@ -150,7 +153,9 @@ export default function Home() {
             ))}
           </div>
         </section>
-      </main>
+
+</EditorialBody>
+</main>
 
       <HomepageAdsNotification />
       <Footer currentPath="/" />

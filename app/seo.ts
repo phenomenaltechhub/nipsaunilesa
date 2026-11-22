@@ -1,3 +1,4 @@
+import {approvedPage} from "./page-content";
 import type { Metadata } from "next";
 
 export const siteUrl = "https://nipsaunilesa.com.ng";
@@ -24,6 +25,8 @@ export function createPageMetadata({
   image = defaultSocialImage,
   imageAlt = "NIPSA University of Ilesa logo",
 }: PageMetadataOptions): Metadata {
+  const editorial=approvedPage(path);
+  if(editorial){title=editorial.seo.title;description=editorial.seo.description;}
   return {
     title,
     description,

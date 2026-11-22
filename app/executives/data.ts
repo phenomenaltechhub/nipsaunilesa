@@ -1,3 +1,4 @@
+import {approvedPage} from "../page-content";
 export type Executive = {
   slug: string;
   initials: string;
@@ -15,7 +16,7 @@ export type Executive = {
   message?: string;
 };
 
-export const executives: Executive[] = [
+const originalExecutives: Executive[] = [
   {
     slug: "onifade-oluwamayowa-michael",
     initials: "OM",
@@ -209,6 +210,10 @@ export const executives: Executive[] = [
     message: "I believe learning should not be limited to what happens in the classroom. There is always a better way to understand, create, share, and apply knowledge. My goal is to help build an academic culture where we learn from one another, embrace new ideas, make better use of technology and available resources, and ultimately become better students and future professionals. Together, we can make academic excellence a collective effort.",
   },
 ];
+
+const reviewedAdministration=approvedPage('/executives');
+const approvedPeople=reviewedAdministration?.sections.filter(s=>s.visible&&s.type==='executives').flatMap(s=>s.people);
+export const executives:Executive[]=approvedPeople?approvedPeople.map(p=>({slug:p.id,initials:p.name.split(/\s+/).map(x=>x[0]).slice(0,2).join(''),name:p.name,role:p.office,tone:'mint',image:p.image||undefined,email:p.email,intro:p.intro,biography:p.biography,officeDescription:p.intro,responsibilities:p.responsibilities,assumedOffice:p.assumedOffice,tenure:p.tenure})):originalExecutives;
 
 export function getExecutiveBySlug(slug: string) {
   return executives.find((executive) => executive.slug === slug);
