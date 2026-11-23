@@ -5,13 +5,15 @@ import { StructuredData, siteStructuredData } from "./components/seo-json-ld";
 import { defaultSocialImage, siteUrl } from "./seo";
 import "./globals.css";
 
+const isPreview = process.env.NIPSA_PREVIEW === '1';
 const GA_MEASUREMENT_ID = "G-BY89T3HT2Z";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  ...(isPreview ? { robots: { index: false, follow: false } } : {}),
   title: {
-    template: "%s | NIPSA UNILESA",
-    default: "NIPSA UNILESA",
+    template: isPreview ? "[Preview] %s | NIPSA UNILESA" : "%s | NIPSA UNILESA",
+    default: isPreview ? "NIPSA UNILESA · Preview" : "NIPSA UNILESA",
   },
   description:
     "A student network for pharmacology learning, events and community at the University of Ilesa.",
@@ -41,7 +43,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className="h-full antialiased"
     >
       <body className="min-h-full flex flex-col">
+        {isPreview && <aside className="phase1-preview-notice" aria-label="Phase 1 preview notice">Phase 1 review preview · Not the live NIPSA website · <a href="https://nipsaunilesa.com.ng">Visit the official website</a></aside>}
         <StructuredData data={siteStructuredData} />
+        {!isPreview && <>
         <Script
           src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
           strategy="afterInteractive"
@@ -54,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             gtag('config', '${GA_MEASUREMENT_ID}');
           `}
         </Script>
+        </>}
         <GuidedTour />
         <div className="site-watermark" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element -- Static export uses CSS-sized native images; preserve existing rendering without an image service. */}

@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-11-23",
+  "scope": "Local Node 24 SQLite HTTP backend and headless Chromium on Linux; no Cloudflare deployments or physical-device certification",
+  "unitIntegrationSecurity": {
+    "editorial": 58,
+    "website": 87,
+    "pharmaideia": 250,
+    "totalUnique": 395,
+    "newRegistryAndPhase1": 8,
+    "cloudflareArtifactTests": 9,
+    "totalIncludingArtifactTests": 404,
+    "finalFailures": 0,
+    "notes": "Complete 250-test PHARMAIDEIA run passed. Final registry/batch changes then passed 11 targeted API tests, 2 lifecycle/migration tests and 9 browser checks. Retests are not added to unique totals."
+  },
+  "actualNodeRuns": {
+    "website-unit-final": {
+      "tests": [
+        87
+      ],
+      "pass": [
+        87
+      ],
+      "fail": [
+        0
+      ]
+    },
+    "pharmaideia-unit-clean": {
+      "tests": [
+        250
+      ],
+      "pass": [
+        250
+      ],
+      "fail": [
+        0
+      ]
+    },
+    "registry-final": {
+      "tests": [
+        11
+      ],
+      "pass": [
+        11
+      ],
+      "fail": [
+        0
+      ]
+    },
+    "phase1-lifecycle": {
+      "tests": [
+        2
+      ],
+      "pass": [
+        2
+      ],
+      "fail": [
+        0
+      ]
+    },
+    "editorial-unit": {
+      "tests": [
+        10,
+        18,
+        20,
+        10
+      ],
+      "pass": [
+        10,
+        18,
+        20,
+        10
+      ],
+      "fail": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "website-preview-tests": {
+      "tests": [
+        3
+      ],
+      "pass": [
+        3
+      ],
+      "fail": [
+        0
+      ]
+    },
+    "editorial-preview-tests": {
+      "tests": [
+        3
+      ],
+      "pass": [
+        3
+      ],
+      "fail": [
+        0
+      ]
+    },
+    "pharmaideia-preview-tests": {
+      "tests": [
+        3
+      ],
+      "pass": [
+        3
+      ],
+      "fail": [
+        0
+      ]
+    },
+    "phase1-lifecycle-final": {
+      "tests": [
+        2
+      ],
+      "pass": [
+        2
+      ],
+      "fail": [
+        0
+      ]
+    }
+  },
+  "browser": {
+    "editorialRegressionGroups": 14,
+    "editorialResponsiveChecks": 48,
+    "filesInspectorGroups": 21,
+    "pageEditorGroups": 6,
+    "pageImageTransitionChecks": 3,
+    "registryChecks": 9,
+    "registryAxeScans": 8,
+    "previewRouteChecks": 31,
+    "previewViewportsPerApp": [
+      320,
+      360,
+      390,
+      768,
+      1440
+    ],
+    "previewAxeScans": 15,
+    "newRegistryPreviewAxeViolations": 0,
+    "newRegistryPreviewRuntimeOrCspErrors": 0,
+    "pwaPublicShell": "46 original assets, 199959 bytes, 79967 bytes JS; source budgets unchanged",
+    "pwaPreviewUpdate": "Installed worker, user-requested update/reload, obsolete cache removal, updated offline shell and cached notice verified locally",
+    "existingPwaM7M8M9": "All selected scripts passed; see raw logs and M9 scans"
+  },
+  "preservation": {
+    "protected_count": 124,
+    "changed": []
+  },
+  "dependencyAudit": {
+    "websiteProductionVulnerabilities": 0,
+    "pharmaideiaProductionVulnerabilities": 0
+  },
+  "lint": {
+    "pharmaideiaErrors": 0,
+    "pharmaideiaWarnings": 0,
+    "websiteErrors": 0,
+    "websiteWarnings": 1,
+    "websiteWarning": "Pre-existing unused data parameter in shared/campus-core.mjs"
+  },
+  "initialFailuresAndRemediation": [
+    "Historical migration tests expected exactly ten migrations; now assert the actual current migration set.",
+    "M9 browser date now follows its existing fixed synthetic backend clock; calendar checks passed.",
+    "Preview packaging initially missed the worker and conflicted with its cache policy. Corrected entrypoint/public-shell headers, anonymous static links and preview-only cache revisions; offline/update checks passed.",
+    "Website preview CSP initially omitted existing font providers; retained their exact providers.",
+    "Axe findings in existing root screens and added notices corrected with contrast, landmarks, table label and inert off-canvas navigation. Generated preview files excluded from source lint."
+  ],
+  "notVerified": [
+    "Cloudflare account/plan, Git integration, project creation, Access policies, live preview URLs or uploaded-byte readback",
+    "Remote HTTPS/backend hosting, email/ownership provider and real student onboarding or financial verification",
+    "Physical Android/iOS, OS-level installed-PWA behavior and full assistive-technology audit"
+  ],
+  "notActivated": [
+    "Real registration or student-data import",
+    "Real payment collection/provider changes",
+    "Mode B Editorial authentication/shared storage/live publishing",
+    "Production DNS/GHP cutover or deployment"
+  ],
+  "localStoragePolicy": "Existing Editorial IndexedDB stays browser-local. Test registry/database/mailbox/keys are private temporary files outside repositories; no test database or credential is exported. Explicit revoke/destroy and new-key resets supported.",
+  "testDataCleanup": "Disposable review trial revoked and destroyed after testing; no credential/database is included in the handoff."
+}

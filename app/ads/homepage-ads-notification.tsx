@@ -392,6 +392,7 @@ export default function HomepageAdsNotification() {
   return (
     <>
       <div
+        role="region" aria-label="Student advertisement discovery"
         className={`ads-discovery-widget${isOpen ? " is-open" : ""}${isDragging ? " is-dragging" : ""}`}
         style={cssPosition}
         onPointerDown={beginDrag}

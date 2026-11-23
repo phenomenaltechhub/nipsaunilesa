@@ -1,0 +1,6 @@
+{
+  "application": "website",
+  "sourceDirectory": "out",
+  "intendedOrigin": "https://nipsaunilesa.com.ng",
+  "previewBranch": "phase1/website-cloudflare"
+}

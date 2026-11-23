@@ -1,0 +1,18 @@
+{
+  "templateOnly": true,
+  "requiredHostnames": [
+    "nipsa-website-phase1.pages.dev",
+    "*.nipsa-website-phase1.pages.dev"
+  ],
+  "defaultAction": "deny",
+  "allow": [],
+  "sessionDuration": "1h",
+  "requireMfaAtIdentityProvider": true,
+  "ownerActions": [
+    "Fill approved tester email allowlist in Cloudflare Access.",
+    "Protect both project root and wildcard previews before uploading.",
+    "Disable automatic production builds; allow only the isolated preview branch.",
+    "Verify unauthenticated root, hash and branch URLs and all direct assets are denied.",
+    "Verify approved tester access and revocation; do not use Bypass or Everyone policies."
+  ]
+}

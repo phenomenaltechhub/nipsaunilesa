@@ -1,0 +1,33 @@
+{
+  "name": "nipsa-website-phase1",
+  "production_branch": "preview-production-disabled",
+  "build_config": {
+    "build_command": "npm run build:preview",
+    "destination_dir": ".cloudflare-preview",
+    "root_dir": ""
+  },
+  "source": {
+    "type": "github",
+    "config": {
+      "owner": "phenomenaltechhub",
+      "repo_name": "nipsaunilesa",
+      "production_branch": "preview-production-disabled",
+      "production_deployments_enabled": false,
+      "preview_deployment_setting": "custom",
+      "preview_branch_includes": [
+        "phase1/website-cloudflare"
+      ],
+      "preview_branch_excludes": []
+    }
+  },
+  "deployment_configs": {
+    "preview": {
+      "env_vars": {
+        "NODE_VERSION": {
+          "type": "plain_text",
+          "value": "24"
+        }
+      }
+    }
+  }
+}

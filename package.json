@@ -11,7 +11,9 @@
     "check:export": "node scripts/check-static-export.mjs",
     "preview:static": "python scripts/preview-static.py",
     "test:campus": "node tests/campus-editorial.test.mjs && node tests/campus-import.test.mjs",
-    "test:pages": "node tests/page-content.test.mjs"
+    "test:pages": "node tests/page-content.test.mjs",
+    "build:preview": "node scripts/build-cloudflare-preview.mjs",
+    "test:preview": "node --test deploy/preview.test.mjs"
   },
   "dependencies": {
     "leaflet": "1.9.4",
