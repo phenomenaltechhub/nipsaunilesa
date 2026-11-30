@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { advertisements, hasDedicatedAdPage } from "./ads/data";
 import { announcements } from "./announcements/data";
+import {resources} from "./resources/data";
 import { events } from "./events/data";
 import { executives } from "./executives/data";
 import { galleryImages } from "./gallery/data";
@@ -27,6 +28,7 @@ const staticPaths = [
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     ...staticPaths,
+    ...resources.map(({slug}) => `/resources/${slug}`),
     ...announcements.map(({ slug }) => `/announcements/${slug}`),
     ...events.map(({ slug }) => `/events/${slug}`),
     ...executives.map(({ slug }) => `/executives/${slug}`),

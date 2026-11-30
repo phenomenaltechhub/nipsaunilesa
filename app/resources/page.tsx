@@ -1,4 +1,4 @@
-import {reviewed} from "../reviewed-records";
+import {resources} from "./data";
 import EditorialBody from "../components/editorial-body";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -12,64 +12,6 @@ export const metadata: Metadata = createPageMetadata({
   description: "Academic resources and student support materials for Pharmacology students in the Department of Pharmacology.",
   path: "/resources",
 });
-
-type Resource = {
-  title: string;
-  description: string;
-  category: string;
-  type: "Download" | "Guide" | "Checklist" | "Collection";
-  href: string;
-  actionLabel: string;
-  audience?: string;
-  format?: string;
-};
-
-const resources: Resource[] = [
-  ...reviewed('Academic Resource','Opportunity').map(r=>({
-    title:r.content.title,description:[r.content.summary,r.content.body,r.content.eligibility,r.content.credit].filter(Boolean).join(' · '),
-    category:r.content.category,type:'Guide' as const,href:r.content.resourceUrl||r.content.source,actionLabel:'Open official source'
-  })),
-  {
-    title: "Study skills guide",
-    description: "Practical study-planning and revision support for students looking to strengthen their academic routines and learning habits.",
-    category: "Academic and study support",
-    type: "Download",
-    href: "/resources/nipsa-study-skills-guide.pdf",
-    actionLabel: "Download study guide",
-    audience: "Students",
-    format: "PDF",
-  },
-  {
-    title: "Orientation checklist",
-    description: "An introductory checklist for new students covering key onboarding steps and department-facing guidance for early-year preparation.",
-    category: "Departmental and onboarding materials",
-    type: "Checklist",
-    href: "/resources/department-orientation-checklist.txt",
-    actionLabel: "Download orientation checklist",
-    audience: "New students",
-    format: "TXT",
-  },
-  {
-    title: "Pharmacology handbook",
-    description: "A student-facing academic guide covering department expectations, good practice, and relevant support information for Pharmacology students.",
-    category: "Student-facing academic guides",
-    type: "Guide",
-    href: "/resources/Academic Resource Handbook.docx",
-    actionLabel: "Download handbook",
-    audience: "Students",
-    format: "DOCX",
-  },
-  {
-    title: "NIPSA UNILESA Resource Drive",
-    description: "Access the central collection of NIPSA UNILESA academic and student-support materials, including study guidance, departmental resources, onboarding materials, and pharmacology-related student resources.",
-    category: "Central collection",
-    type: "Collection",
-    href: "https://drive.google.com/drive/folders/1_ua5JRtKSouhX8b6ifkDlJx9D0Y_pwT9?usp=sharing",
-    actionLabel: "Access Resource Drive",
-    audience: "Students",
-    format: "Collection",
-  },
-];
 
 function Arrow() {
   return <span aria-hidden="true">↗</span>;
@@ -123,7 +65,7 @@ export default function ResourcesPage() {
           </div>
 
           <div className="resource-grid" role="list" aria-label="Academic resources">
-            {resources.map(({ category, title, description, href, actionLabel, audience, format, type }) => {
+            {resources.map(({ slug, category, title, description, href, actionLabel, audience, format, type }) => {
               const isDriveCollection = title === "NIPSA UNILESA Resource Drive";
               const actionClassName = isDriveCollection ? "resource-action resource-drive-action" : "resource-action";
               const cardClassName = isDriveCollection ? "resource-card resource-drive-card" : "resource-card";
@@ -136,7 +78,7 @@ export default function ResourcesPage() {
                   </header>
 
                   <div className="resource-card-body">
-                    <h3>{title}</h3>
+                    <h3><Link href={`/resources/${slug}`}>{title}</Link></h3>
                     <p>{description}</p>
                   </div>
 
