@@ -1,34 +1,41 @@
-// Visible-only, non-overlapping, bounded adaptive polling. No private persistent storage.
-export function synchronize(read, apply, { interval = 12000, onError = () => { } } = {}) {
-    let stopped = false, timer = null, delay = interval, inflight = false, last = null;
+// Private data stays in memory. Spread wakeups from students returning to the same class.
+export function synchronize(read, apply, { interval = 12000, onError = () => {} } = {}) {
+    let stopped = false, timer, delay = interval, inflight = false, last = null;
+    function schedule(wait) {
+        clearTimeout(timer);
+        if (!stopped && !inflight && !document.hidden && navigator.onLine)
+            timer = setTimeout(tick, Math.round(wait * (0.85 + Math.random() * 0.3)));
+    }
+    function wake() { schedule(Math.min(1000, interval)); }
     async function tick() {
-        if (stopped || document.hidden || !navigator.onLine)
-            return;
-        if (inflight)
-            return;
+        if (stopped || inflight || document.hidden || !navigator.onLine) return;
         inflight = true;
         try {
             const value = await read();
-            if (stopped)
-                return;
+            if (stopped) return;
             const fingerprint = JSON.stringify(value);
             if (fingerprint !== last) {
-                last = fingerprint;
                 await apply(value);
+                last = fingerprint;
             }
             delay = interval;
-        }
-        catch (error) {
+        } catch (error) {
             delay = Math.min(delay * 2, 120000);
-            if (!stopped)
-                onError(error);
-        }
-        finally {
+            if (!stopped) onError(error);
+        } finally {
             inflight = false;
-            if (!stopped)
-                timer = setTimeout(tick, delay);
+            schedule(delay);
         }
     }
-    timer = setTimeout(tick, interval);
-    return () => { stopped = true; clearTimeout(timer); };
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('online', wake);
+    window.addEventListener('offline', wake);
+    schedule(interval);
+    return () => {
+        stopped = true;
+        clearTimeout(timer);
+        document.removeEventListener('visibilitychange', wake);
+        window.removeEventListener('online', wake);
+        window.removeEventListener('offline', wake);
+    };
 }

@@ -26,7 +26,7 @@ export function m7Route(ops, s, session, method, url, body) {
     if (/^\/cbt\/assignments\/[a-f0-9-]{36}\/attempts$/.test(p) && method === 'POST')
         return ops.engine.start(session, id, body);
     if (/^\/cbt\/attempts\/[a-f0-9-]{36}$/.test(p) && method === 'GET')
-        return ops.engine.read(session, id);
+        return ops.engine.read(session, id, url.searchParams.get('knownRevision'));
     if (/^\/cbt\/attempts\/[a-f0-9-]{36}\/resume$/.test(p) && method === 'POST')
         return ops.engine.resume(session, id, body);
     if (/^\/cbt\/attempts\/[a-f0-9-]{36}\/answers$/.test(p) && method === 'PATCH')
@@ -65,6 +65,8 @@ export function m7Route(ops, s, session, method, url, body) {
         s.requireUser(session);
         return { version: ops.communityVersion(), ...s.community(session), suspended: Boolean(s.db.prepare('SELECT 1 FROM chat_suspensions WHERE account_id=?').get(session.user.id)) };
     }
+    if (p === '/admin/payments/dues-receipts' && method === 'GET')
+        return ops.payments.registrations(session, url.searchParams.get('after'));
     if (p === '/admin/payments/status' && method === 'GET')
         return ops.payments.status(session);
     if (p === '/admin/payments/orders' && method === 'POST')

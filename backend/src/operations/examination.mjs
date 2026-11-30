@@ -6,7 +6,7 @@ export class ExaminationEngine {
     constructor(service, cbt, bank) { this.s = service; this.db = service.db; this.cbt = cbt; this.bank = bank; }
     decode(value) { return JSON.parse(unseal(this.s.config.encryptionKey, value)); }
     encode(value) { return seal(this.s.config.encryptionKey, JSON.stringify(value)); }
-    delivery(exam) { const row = this.db.prepare('SELECT * FROM cbt_delivery WHERE exam_id=?').get(exam.id); const last = this.db.prepare('SELECT max(coalesce(closes_at,starts_at+coalesce(duration_minutes,?)*60000)) AS end FROM cbt_batches WHERE exam_id=?').get(exam.duration_minutes, exam.id).end; return row ?? { exam_id: exam.id, opens_at: exam.starts_at, closes_at: last ?? exam.starts_at + exam.duration_minutes * 60000, released: 0, instructions: 'Read every question carefully. Saved responses can be resumed within the server-controlled deadline.', revision: 0 }; }
+    delivery(exam) { const row = this.db.prepare('SELECT * FROM cbt_delivery WHERE exam_id=?').get(exam.id); if (row) return row; const last = this.db.prepare('SELECT max(coalesce(closes_at,starts_at+coalesce(duration_minutes,?)*60000)) AS end FROM cbt_batches WHERE exam_id=?').get(exam.duration_minutes, exam.id).end; return { exam_id: exam.id, opens_at: exam.starts_at, closes_at: last ?? exam.starts_at + exam.duration_minutes * 60000, released: 0, instructions: 'Read every question carefully. Saved responses can be resumed within the server-controlled deadline.', revision: 0 }; }
     configure(session, id, input) {
         fields(input, ['revision', 'opensAt', 'closesAt', 'releaseQuestions', 'instructions']);
         const opens = instant(input.opensAt), closes = instant(input.closesAt);
@@ -76,7 +76,7 @@ export class ExaminationEngine {
     entry(session, id) { const assignment = this.own(session, id), exam = this.cbt.exam(assignment.exam_id), delivery = this.delivery(exam), batch = this.db.prepare('SELECT * FROM cbt_batches WHERE id=?').get(assignment.batch_id); const opens = Math.max(batch.starts_at, delivery.opens_at), closes = Math.min(batch.closes_at ?? batch.starts_at + (batch.duration_minutes ?? exam.duration_minutes) * 60000, delivery.closes_at); return { assignmentId: id, title: exam.title, instructions: delivery.instructions, serverNow: this.s.now(), opensAt: opens, closesAt: closes, durationMinutes: batch.duration_minutes ?? exam.duration_minutes, attemptLimit: batch.attempt_limit ?? exam.attempt_limit, released: Boolean(delivery.released), available: exam.status === 'scheduled' && Boolean(delivery.released) && this.s.now() >= opens && this.s.now() < closes, attempts: this.db.prepare('SELECT id,number,status,started_at,finished_at FROM cbt_attempts WHERE assignment_id=? ORDER BY number').all(id) }; }
     start(session, id, input) {
         fields(input, []);
-        this.maintain();
+        this.maintain(this.s.requireUser(session).id);
         this.s.rate('cbt-start:' + session.user?.id, 10);
         return this.s.tx(() => {
             const a = this.own(session, id), entry = this.entry(session, id), exam = this.cbt.exam(a.exam_id);
@@ -102,7 +102,9 @@ export class ExaminationEngine {
     }
     active(row) { return ['in_progress', 'interrupted', 'requires_review'].includes(row.status); }
     available(row) { const exam = this.cbt.exam(row.exam_id); return exam.status === 'scheduled' && Boolean(this.delivery(exam).released); }
-    warnings(id) { const events = this.db.prepare('SELECT kind FROM cbt_attempt_events WHERE attempt_id=? ORDER BY id').all(id); return events.filter(e => ['visibility_hidden', 'navigation_attempt'].includes(e.kind)).length; }
+    warnings(id) {
+        return this.db.prepare("SELECT count(*) AS n FROM cbt_attempt_events WHERE attempt_id=? AND kind IN ('visibility_hidden','navigation_attempt')").get(id).n;
+    }
     finalize(row, status, actor = null) { const now = this.s.now(), questions = this.decode(row.encrypted_questions), answers = this.decode(row.encrypted_answers), selected = Object.fromEntries(Object.entries(answers).filter(([, v]) => v.selectedIndex !== null).map(([id, v]) => [id, v.selectedIndex])); const analytics = projectAssessment(questions, selected, Math.floor((Math.min(now, row.deadline) - row.started_at) / 1000)); this.db.prepare('UPDATE cbt_attempts SET status=?,finished_at=?,revision=revision+1 WHERE id=?').run(status, Math.min(now, row.deadline), row.id); this.db.prepare('INSERT INTO cbt_attempt_results(attempt_id,encrypted_payload)VALUES(?,?)').run(row.id, this.encode(analytics)); const threshold = this.db.prepare('SELECT visibility_warnings FROM cbt_policy WHERE id=1').get().visibility_warnings, state = this.warnings(row.id) >= threshold ? 'requires_review' : status; this.db.prepare('UPDATE cbt_assignments SET state=?,updated_at=? WHERE id=?').run(state, now, row.assignment_id); this.db.prepare("INSERT INTO cbt_results(assignment_id,encrypted_payload,status)VALUES(?,?,'pending_review') ON CONFLICT(assignment_id) DO UPDATE SET encrypted_payload=excluded.encrypted_payload,status='pending_review',revision=revision+1,published_at=NULL").run(row.assignment_id, this.encode(analytics)); this.s.audit(actor, 'cbt.attempt_' + status, row.id); }
     state(row) {
         if (this.active(row) && row.deadline <= this.s.now()) {
@@ -111,7 +113,7 @@ export class ExaminationEngine {
         }
         return row;
     }
-    view(session, id) {
+    view(session, id, knownRevision = null) {
         let row = this.attempt(session, id, true);
         row = this.state(row);
         if (!this.active(row))
@@ -119,13 +121,19 @@ export class ExaminationEngine {
         if (!this.available(row))
             fail(409, 'ASSESSMENT_HELD', 'The administrator has restricted this assessment. Your saved answers are retained.');
         this.db.prepare('UPDATE cbt_attempts SET last_seen=? WHERE id=?').run(this.s.now(), id);
+        if (row.revision === knownRevision)
+            return {id, revision:row.revision, status:row.status, serverNow:this.s.now(), deadline:row.deadline, unchanged:true};
         const questions = this.decode(row.encrypted_questions).map(({ id, text, options, points, topicId, difficulty }) => ({ id, text, options, points, topicId, difficulty }));
         return { id: row.id, number: row.number, status: row.status, revision: row.revision, serverNow: this.s.now(), deadline: row.deadline, remainingSeconds: Math.max(0, Math.ceil((row.deadline - this.s.now()) / 1000)), questions, answers: this.decode(row.encrypted_answers), warnings: this.warnings(id), warningThreshold: this.db.prepare('SELECT visibility_warnings FROM cbt_policy WHERE id=1').get().visibility_warnings };
     }
-    read(session, id) { this.maintain(); return this.s.tx(() => this.view(session, id)); }
+    read(session, id, knownRevision = null) {
+        if (knownRevision !== null && !/^[1-9][0-9]{0,9}$/.test(knownRevision)) fail(400, 'INVALID_REVISION');
+        this.maintain(this.s.requireUser(session).id);
+        return this.s.tx(() => this.view(session, id, knownRevision === null ? null : Number(knownRevision)));
+    }
     resume(session, id, input) {
         fields(input, []);
-        this.maintain();
+        this.maintain(this.s.requireUser(session).id);
         return this.s.tx(() => {
             let row = this.state(this.attempt(session, id));
             if (!this.active(row))
@@ -140,8 +148,9 @@ export class ExaminationEngine {
         });
     }
     save(session, id, input) {
-        this.maintain();
-        fields(input, ['revision', 'requestId', 'changes']);
+        this.maintain(this.s.requireUser(session).id);
+        fields(input, ['revision', 'requestId', 'changes', 'compact']);
+        if (input.compact !== undefined && typeof input.compact !== 'boolean') fail(400, 'INVALID_INPUT');
         identifier(input.requestId);
         const changes = list(input.changes, 100);
         if (!changes.length)
@@ -157,13 +166,17 @@ export class ExaminationEngine {
             if (old) {
                 if (old.fingerprint !== fingerprint)
                     fail(409, 'REPLAY_CONFLICT');
+                // A replay after a newer write needs the authoritative full snapshot.
+                if (input.compact && old.revision === row.revision)
+                    return { revision: row.revision, serverNow: this.s.now(), compact: true };
                 return this.view(session, id);
             }
             revision(row, input.revision);
             const questions = this.decode(row.encrypted_questions), answers = this.decode(row.encrypted_answers), seen = new Set();
+            const byId = new Map(questions.map(q => [q.id, q]));
             for (const c of changes) {
                 fields(c, ['questionId', 'selectedIndex', 'flagged']);
-                const q = questions.find(q => q.id === c.questionId);
+                const q = byId.get(c.questionId);
                 if (!q || seen.has(c.questionId) || typeof c.flagged !== 'boolean')
                     fail(400, 'INVALID_ANSWER');
                 seen.add(c.questionId);
@@ -173,12 +186,13 @@ export class ExaminationEngine {
             }
             this.db.prepare('UPDATE cbt_attempts SET encrypted_answers=?,revision=revision+1,last_seen=? WHERE id=?').run(this.encode(answers), this.s.now(), id);
             this.db.prepare('INSERT INTO cbt_answer_writes VALUES(?,?,?,?)').run(id, input.requestId, fingerprint, row.revision + 1);
+            if (input.compact) return { revision: row.revision + 1, serverNow: this.s.now(), compact: true };
             return this.view(session, id);
         });
     }
     submit(session, id, input) {
         fields(input, ['revision']);
-        this.maintain();
+        this.maintain(this.s.requireUser(session).id);
         return this.s.tx(() => {
             const row = this.state(this.attempt(session, id, true));
             if (!this.active(row))
@@ -215,20 +229,23 @@ export class ExaminationEngine {
             return { warnings: count, threshold, requiresReview: count >= threshold, automaticPenalty: false, message: 'Remain on the assessment page. Interruptions are recorded for fair administrative review; they do not automatically invalidate your attempt.' };
         });
     }
-    maintain() {
+    maintain(accountId = null) {
+        // Student requests settle only their own attempts. The scheduled sweep serves all accounts.
+        const scope = accountId ? ' AND a.account_id=?' : '';
+        const args = accountId ? [accountId] : [];
         return this.s.tx(() => {
             let finalized = 0;
-            for (const gap of this.db.prepare("SELECT t.id,t.assignment_id FROM cbt_attempts t JOIN cbt_assignments a ON a.id=t.assignment_id JOIN cbt_exams e ON e.id=a.exam_id WHERE t.status='in_progress' AND e.status='scheduled' AND t.deadline>? AND t.last_seen<? LIMIT 200").all(this.s.now(), this.s.now() - 45000)) {
+            for (const gap of this.db.prepare("SELECT t.id,t.assignment_id FROM cbt_attempts t JOIN cbt_assignments a ON a.id=t.assignment_id JOIN cbt_exams e ON e.id=a.exam_id WHERE t.status='in_progress' AND e.status='scheduled' AND t.deadline>? AND t.last_seen<?" + scope + " LIMIT 200").all(this.s.now(), this.s.now() - 45000, ...args)) {
                 this.db.prepare("UPDATE cbt_attempts SET status='interrupted' WHERE id=?").run(gap.id);
                 this.db.prepare("UPDATE cbt_assignments SET state='interrupted',updated_at=? WHERE id=?").run(this.s.now(), gap.assignment_id);
                 this.db.prepare('INSERT INTO cbt_attempt_events(attempt_id,request_id,kind,received_at)VALUES(?,?,?,?)').run(gap.id, randomUUID(), 'interrupted', this.s.now());
             }
-            for (const row of this.db.prepare("SELECT t.id,t.assignment_id FROM cbt_attempts t JOIN cbt_assignments a ON a.id=t.assignment_id JOIN cbt_exams e ON e.id=a.exam_id WHERE e.status='cancelled' AND t.status IN('in_progress','interrupted','requires_review') LIMIT 200").all()) {
+            for (const row of this.db.prepare("SELECT t.id,t.assignment_id FROM cbt_attempts t JOIN cbt_assignments a ON a.id=t.assignment_id JOIN cbt_exams e ON e.id=a.exam_id WHERE e.status='cancelled' AND t.status IN('in_progress','interrupted','requires_review')" + scope + " LIMIT 200").all(...args)) {
                 this.db.prepare("UPDATE cbt_attempts SET status='cancelled',finished_at=?,revision=revision+1 WHERE id=?").run(this.s.now(), row.id);
                 this.db.prepare("UPDATE cbt_assignments SET state='requires_review',updated_at=? WHERE id=?").run(this.s.now(), row.assignment_id);
                 this.s.audit(null, 'cbt.attempt_cancelled', row.id);
             }
-            for (const row of this.db.prepare("SELECT t.*,a.exam_id FROM cbt_attempts t JOIN cbt_assignments a ON a.id=t.assignment_id WHERE t.status IN('in_progress','interrupted','requires_review') AND t.deadline<=? LIMIT 200").all(this.s.now())) {
+            for (const row of this.db.prepare("SELECT t.*,a.exam_id FROM cbt_attempts t JOIN cbt_assignments a ON a.id=t.assignment_id WHERE t.status IN('in_progress','interrupted','requires_review') AND t.deadline<=?" + scope + " LIMIT 200").all(this.s.now(), ...args)) {
                 this.finalize(row, 'expired');
                 finalized++;
             }

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import { examinationEnvironment } from '../backend/testing/examination-fixtures.mjs';
-const require = createRequire(import.meta.url), { chromium } = require('playwright'), dir = '/workspace/artifacts/pharmaideia-m7';
+const require = createRequire(import.meta.url), { chromium } = require('playwright'), dir = process.env.PHARMAIDEIA_REVIEW_DIR || '/workspace/artifacts/pharmaideia-m7';
 await fs.mkdir(dir, { recursive: true });
 const e = await examinationEnvironment(), browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] }), contexts = [], scans = [];
 async function pageFor(member, width, url) { const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 1050 }, reducedMotion: 'reduce', acceptDownloads: true }); contexts.push(context); await context.addInitScript({ path: require.resolve('axe-core/axe.min.js') }); await context.addCookies([{ name: 'pharmaideia_session', value: member.c.cookie.slice(member.c.cookie.indexOf('=') + 1), url: e.origin, httpOnly: true, sameSite: 'Strict' }]); const page = await context.newPage(); page.setDefaultTimeout(30000); await page.goto(e.origin + url, { waitUntil: 'networkidle' }); return page; }

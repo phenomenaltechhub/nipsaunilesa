@@ -14,22 +14,54 @@ export function email(input){const value=text(input,254).toLowerCase();if(!/^[a-
 export function configuration(value){if(!['development','test'].includes(value.mode))throw new Error('Production backend activation is not authorised.');for(const key of ['sessionKey','encryptionKey','auditKey'])if(!Buffer.isBuffer(value[key])||value[key].length!==32)throw new Error('Three separate 32-byte private keys are required.');if(new Set(['sessionKey','encryptionKey','auditKey'].map(k=>value[k].toString('hex'))).size!==3)throw new Error('Backend keys must be distinct.');if(typeof value.database!=='string'||!value.database)throw new Error('Private database path required.');const database=value.database===':memory:'?value.database:path.resolve(value.database);if(database!==':memory:'&&database.split(path.sep).some(p=>['public','student-pwa','out','design-review'].includes(p)))throw new Error('Private database path required.');return {...value,database,idleMs:value.idleMs??20*60000,sessionMs:value.sessionMs??8*3600000,failureRetentionMs:value.failureRetentionMs??30*86400000,deleteDelayMs:value.deleteDelayMs??7*86400000,now:value.now??(()=>Date.now()),mailMode:value.mail?'isolated-test-transport':'unavailable',mail:value.mail??(async()=>{throw new Error('MAIL_TRANSPORT_UNAVAILABLE');})};}
 export class AccountService{
  static async create(config){const s=new AccountService(configuration(config));s.dummyHash=await hashPassword(randomToken());return s;}
- constructor(config){this.config=config;this.db=openStore(config.database);if(this.db.prepare("SELECT count(*) AS n FROM accounts WHERE email NOT LIKE '%.example.invalid'").get().n){this.db.close();throw new Error('Controlled service requires isolated synthetic records.');}this.hashJobs=0;}
+ constructor(config){this.config=config;this.db=openStore(config.database);if(this.db.prepare("SELECT count(*) AS n FROM accounts WHERE email NOT LIKE '%.example.invalid'").get().n){this.db.close();throw new Error('Controlled service requires isolated synthetic records.');}this.hashJobs=0;
+   // Cache compiled queries per connection. Authorization data is still read on each request.
+   this.byAccount=this.db.prepare('SELECT * FROM accounts WHERE id=?');
+   this.bySession=this.db.prepare('SELECT * FROM sessions WHERE id_hash=?');
+   this.byRole=this.db.prepare('SELECT role,level,permissions FROM roles WHERE account_id=? ORDER BY role');
+   this.touch=this.db.prepare('UPDATE sessions SET last_seen=? WHERE id_hash=?');
+   this.rateWrite=this.db.prepare(`INSERT INTO rate_limits(subject,count,reset_at) VALUES(?,1,?)
+     ON CONFLICT(subject) DO UPDATE SET
+       count=CASE WHEN reset_at<=? THEN 1 ELSE count+1 END,
+       reset_at=CASE WHEN reset_at<=? THEN excluded.reset_at ELSE reset_at END
+     WHERE reset_at<=? OR count<?`);
+ }
  now(){return this.config.now();}
  hash(value){return digest(this.config.sessionKey,value);}
  tx(fn){return transaction(this.db,fn);}
  audit(actor,action,target=null,data={}){appendAudit(this.db,this.config.auditKey,this.now(),actor,action,target,data);}
- rate(subject,maximum=30,windowMs=60000){const key=this.hash('rate:'+subject);const now=this.now();this.tx(()=>{const row=this.db.prepare('SELECT * FROM rate_limits WHERE subject=?').get(key);if(row&&row.reset_at>now){if(row.count>=maximum)throw new ApiError(429,'RATE_LIMITED','Please wait before trying again.');this.db.prepare('UPDATE rate_limits SET count=count+1 WHERE subject=?').run(key);}else this.db.prepare('INSERT INTO rate_limits VALUES(?,1,?) ON CONFLICT(subject) DO UPDATE SET count=1,reset_at=excluded.reset_at').run(key,now+windowMs);this.db.prepare('DELETE FROM rate_limits WHERE reset_at<?').run(now-86400000);});}
- async expensive(fn){this.rate('password-compute-global',60);if(this.hashJobs>=2)throw new ApiError(503,'AUTH_BUSY','Please try again shortly.');this.hashJobs++;try{return await fn();}finally{this.hashJobs--;}}
- account(id){return this.db.prepare('SELECT * FROM accounts WHERE id=?').get(id);}
- roles(id){return this.db.prepare('SELECT role,level,permissions FROM roles WHERE account_id=? ORDER BY role').all(id).map(r=>({...r,permissions:JSON.parse(r.permissions)}));}
- session(raw){if(typeof raw!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(raw))return null;const id=this.hash('session:'+raw),row=this.db.prepare('SELECT * FROM sessions WHERE id_hash=?').get(id);if(!row)return null;const user=row.account_id?this.account(row.account_id):null;if(row.expires_at<=this.now()||row.last_seen+this.config.idleMs<=this.now()||(row.account_id&&(!user||user.security_version!==row.version||!['active','temporarily_restricted'].includes(user.status)))){this.db.prepare('DELETE FROM sessions WHERE id_hash=?').run(id);return null;}this.db.prepare('UPDATE sessions SET last_seen=? WHERE id_hash=?').run(this.now(),id);return {...row,user,raw};}
+ // Consume inside the caller's transaction. Rejected requests never extend a window.
+ consumeRate(subject, maximum, windowMs = 60000) {
+   const key = this.hash('rate:' + subject), now = this.now();
+   const result = this.rateWrite.run(key, now+windowMs, now, now, now, maximum);
+   if (!result.changes) throw new ApiError(429,'RATE_LIMITED','Please wait before trying again.');
+ }
+ rate(subject, maximum=30, windowMs=60000) {
+   this.consumeRate(subject, maximum, windowMs);
+ }
+ apiSession(raw, peer) {
+   return this.tx(() => {
+     const session = this.session(raw);
+     if (session?.user?.status === 'active' && this.stage(session.user, session) === 'authenticated') {
+       this.consumeRate('member-api-global', 12000);
+       this.consumeRate('member-api:' + session.user.id, 180);
+     } else {
+       this.consumeRate('api-global', 1000);
+       this.consumeRate('api:' + peer, 300);
+     }
+     return session;
+   });
+ }
+ async expensive(fn){if(this.hashJobs>=2)throw new ApiError(503,'AUTH_BUSY','Please try again shortly.');this.rate('password-compute-global',60);this.hashJobs++;try{return await fn();}finally{this.hashJobs--;}}
+ account(id){return this.byAccount.get(id);}
+ roles(id){return this.byRole.all(id).map(r=>({...r,permissions:JSON.parse(r.permissions)}));}
+ session(raw){if(typeof raw!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(raw))return null;const id=this.hash('session:'+raw),row=this.bySession.get(id);if(!row)return null;const user=row.account_id?this.account(row.account_id):null;if(row.expires_at<=this.now()||row.last_seen+this.config.idleMs<=this.now()||(row.account_id&&(!user||user.security_version!==row.version||!['active','temporarily_restricted'].includes(user.status)))){this.db.prepare('DELETE FROM sessions WHERE id_hash=?').run(id);return null;}this.touch.run(this.now(),id);return {...row,user,raw};}
  createSession(user=null,old=null,mfaAt=null,role='student'){this.db.prepare('DELETE FROM sessions WHERE expires_at<=? OR last_seen<=?').run(this.now(),this.now()-this.config.idleMs);if(!user&&this.db.prepare('SELECT count(*) AS n FROM sessions WHERE account_id IS NULL').get().n>=5000)throw new ApiError(503,'SESSION_CAPACITY');const raw=randomToken();if(old)this.db.prepare('DELETE FROM sessions WHERE id_hash=?').run(this.hash('session:'+old));this.db.prepare('INSERT INTO sessions VALUES(?,?,?,?,?,?,?,?)').run(this.hash('session:'+raw),user?.id??null,user?.security_version??null,role,mfaAt,this.now(),this.now(),this.now()+(user?this.config.sessionMs:20*60000));return raw;}
  csrf(raw){return digest(this.config.sessionKey,'csrf:'+raw);}
  checkCsrf(raw,token){if(!raw||typeof token!=='string'||!equal(this.csrf(raw),token))reject('CSRF',403);}
  stage(user,session){if(!user)return'anonymous';const privileged=this.roles(user.id).some(r=>r.role!=='student');if(privileged&&!user.mfa_secret)return'mfa_setup';if(user.mfa_secret&&!session.mfa_at)return'mfa_required';return'authenticated';}
  snapshot(session){if(!session)return{authenticated:false,stage:'anonymous'};const stage=this.stage(session.user,session);return{authenticated:stage==='authenticated',stage,csrf:this.csrf(session.raw),...(session.user?{user:{id:session.user.id,name:session.user.name,level:session.user.level,status:session.user.status},roles:this.roles(session.user.id).map(r=>r.role),activeRole:session.active_role}:{} )};}
- requireUser(session,{allowPartial=false,allowRestricted=false}={}){if(!session?.user)reject('AUTH_REQUIRED',401);const active=this.db.prepare('SELECT * FROM sessions WHERE id_hash=?').get(session.id_hash);if(!active||active.account_id!==session.user.id||active.version!==session.version||active.active_role!==session.active_role||active.mfa_at!==session.mfa_at||active.expires_at<=this.now()||active.last_seen+this.config.idleMs<=this.now())reject('AUTH_REQUIRED',401);const user=this.account(session.user.id);if(!user||!['active','temporarily_restricted'].includes(user.status)||user.security_version!==session.version)reject('AUTH_REQUIRED',401);if(!allowPartial&&this.stage(user,session)!=='authenticated')reject('MFA_REQUIRED',403);if(!allowRestricted&&user.status!=='active')reject();return user;}
+ requireUser(session,{allowPartial=false,allowRestricted=false}={}){if(!session?.user)reject('AUTH_REQUIRED',401);const active=this.bySession.get(session.id_hash);if(!active||active.account_id!==session.user.id||active.version!==session.version||active.active_role!==session.active_role||active.mfa_at!==session.mfa_at||active.expires_at<=this.now()||active.last_seen+this.config.idleMs<=this.now())reject('AUTH_REQUIRED',401);const user=this.account(session.user.id);if(!user||!['active','temporarily_restricted'].includes(user.status)||user.security_version!==session.version)reject('AUTH_REQUIRED',401);if(!allowPartial&&this.stage(user,session)!=='authenticated')reject('MFA_REQUIRED',403);if(!allowRestricted&&user.status!=='active')reject();return user;}
  requireAdmin(session){const user=this.requireUser(session);if(session.active_role!=='administrator'||!this.roles(user.id).some(r=>r.role==='administrator')||!session.mfa_at||session.mfa_at+10*60000<=this.now())reject('ADMIN_MFA_REQUIRED');return user;}
  requireLevel(session,level,write=false){const user=this.requireUser(session);if(![100,200,300].includes(level))throw new ApiError(400,'INVALID_INPUT');if(session.active_role==='administrator'){this.requireAdmin(session);return user;}if(user.level!==level)reject();if(write){if(!session.mfa_at||session.mfa_at+10*60000<=this.now())reject('MFA_REQUIRED');const grant=this.roles(user.id).find(r=>r.role===session.active_role);if(!(grant?.role==='representative'&&grant.level===level)&&!(grant?.role==='reviewer'&&grant.level===level&&grant.permissions.includes('academic.review')))reject();}return user;}
  async login(input,old,ip){fields(input,['email','password']);const address=email(input.email);this.rate('login-network:'+ip,50);this.rate('login-global',500);const subject=this.hash('login:'+address);const before=this.db.prepare('SELECT * FROM login_failures WHERE subject=?').get(subject);if(before&&before.locked_until>this.now())reject('AUTH_FAILED',401);const initial=this.db.prepare('SELECT * FROM accounts WHERE email=?').get(address);const valid=await this.expensive(()=>verifyPassword(input.password,initial?.password_hash??this.dummyHash));return this.tx(()=>{let row=this.db.prepare('SELECT * FROM login_failures WHERE subject=?').get(subject);if(row&&row.last_failure+this.config.failureRetentionMs<=this.now()){this.db.prepare('DELETE FROM login_failures WHERE subject=?').run(subject);row=null;}if(row&&row.locked_until>this.now())reject('AUTH_FAILED',401);const user=initial?this.account(initial.id):null;if(valid&&user&&user.password_hash===initial.password_hash&&['active','temporarily_restricted'].includes(user.status)){this.db.prepare('DELETE FROM login_failures WHERE subject=?').run(subject);const raw=this.createSession(user,old);this.audit(user.id,'auth.password_success',user.id);return{raw,...this.snapshot(this.session(raw))};}const failures=(row?.failures??0)+1;this.db.prepare('INSERT INTO login_failures VALUES(?,?,?,?) ON CONFLICT(subject) DO UPDATE SET failures=excluded.failures,locked_until=excluded.locked_until,last_failure=excluded.last_failure').run(subject,failures,this.now()+nextRestriction(failures)*1000,this.now());this.audit(null,'auth.password_failure',null,{subject});return{failed:true};});}

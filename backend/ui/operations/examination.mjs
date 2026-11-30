@@ -105,7 +105,7 @@ export function runExamination(root, ctx, initial) {
         status.textContent = 'Saving answers…';
         if (!queuedWrite) {
             const batch = new Map(pending);
-            queuedWrite = { batch, body: { revision: attempt.revision, requestId: crypto.randomUUID(), changes: Array.from(batch, ([questionId, value]) => ({ questionId, ...value })) } };
+            queuedWrite = { batch, body: { compact: true, revision: attempt.revision, requestId: crypto.randomUUID(), changes: Array.from(batch, ([questionId, value]) => ({ questionId, ...value })) } };
         }
         const batch = queuedWrite.batch;
         try {
@@ -115,7 +115,9 @@ export function runExamination(root, ctx, initial) {
             for (const [id, value] of batch)
                 if (pending.get(id) === value)
                     pending.delete(id);
-            attempt = result;
+            attempt = result.compact
+                ? { ...attempt, revision: result.revision, serverNow: result.serverNow, answers: { ...attempt.answers, ...Object.fromEntries(batch) } }
+                : result;
             queuedWrite = null;
             savedAt = performance.now();
             status.textContent = 'Answers saved to your account.';
@@ -131,27 +133,30 @@ export function runExamination(root, ctx, initial) {
                 save();
         }
     }
+    let refreshing = false;
     async function refresh() {
-        if (!active() || !navigator.onLine || busy || pending.size)
+        if (!active() || !navigator.onLine || busy || refreshing || pending.size)
             return;
         try {
-            const result = await api('/cbt/attempts/' + attempt.id);
-            if (!active())
+            refreshing = true;
+            const query = question.childElementCount ? '?knownRevision=' + attempt.revision : '';
+            const result = await api('/cbt/attempts/' + attempt.id + query);
+            if (!active() || busy || pending.size || result.revision < attempt.revision)
                 return;
             if (!['in_progress', 'interrupted', 'requires_review'].includes(result.status)) {
                 finish(result.status === 'expired' ? 'Time expired. Saved answers were submitted for marking.' : 'Attempt finished. Results require administrator release.');
                 return;
             }
-            attempt = result;
+            attempt = result.unchanged ? { ...attempt, ...result } : result;
             savedAt = performance.now();
-            draw();
+            if (!result.unchanged) draw();
         }
         catch (error) {
             if (active()) {
                 question.replaceChildren();
                 status.textContent = error.message + ' Open CBT to resume when permitted.';
             }
-        }
+        } finally { refreshing = false; }
     }
     function tick() {
         if (!active())

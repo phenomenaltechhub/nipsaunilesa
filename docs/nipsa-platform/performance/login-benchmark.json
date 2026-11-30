@@ -1,0 +1,8 @@
+{
+  "sessions": 12,
+  "firstWaveAdmitted": 2,
+  "temporaryBusy": 10,
+  "successfulAfterPacedRetry": 10,
+  "burstMs": 411,
+  "totalMsIncludingRetry": 4336
+}

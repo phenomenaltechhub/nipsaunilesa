@@ -1,8 +1,11 @@
+import {observeHttp} from './metrics.mjs';
 import {createServer as createSecureServer} from 'node:https';
 import {createOperations,operationRoute}from'./operations/index.mjs';
 import {mediaRange}from'../../scripts/lib/media-range.mjs';
 import {createServer}from'node:http';
 import fs from'node:fs/promises';
+import {createReadStream} from 'node:fs';
+import {pipeline} from 'node:stream/promises';
 import path from'node:path';
 import {randomUUID}from'node:crypto';
 import {fileURLToPath}from'node:url';
@@ -15,13 +18,15 @@ function cookie(req){const found=String(req.headers.cookie??'').split(';').map(s
 export async function startBackend(config,{port=0,logger=()=>{}}={}){
  const service=await AccountService.create(config),operations=createOperations(service);let origin='';
  const makeServer=config.tls?(handler)=>createSecureServer(config.tls,handler):createServer;
+ const metrics=observeHttp(logger);
  const server=makeServer(async(req,res)=>{
+  metrics.track(res);
   const requestId=randomUUID();res.setHeader('X-Request-ID',requestId);res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()');
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   try{
    if(req.headers.host!==new URL(origin).host||req.headers['sec-fetch-site']==='cross-site'||(req.headers.origin&&req.headers.origin!==origin))throw new ApiError(403,'ORIGIN_DENIED');
    if(req.url.length>2048)throw new ApiError(400,'BAD_REQUEST');const url=new URL(req.url,origin),route=url.pathname;const api=route.startsWith('/api/');
-   if(api){service.rate('api-global',1000);service.rate('api:'+req.socket.remoteAddress,300);if(req.method==='POST'&&route==='/api/v1/payments/webhook'){const parts=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>20000)throw new ApiError(413,'BODY_TOO_LARGE');parts.push(chunk);}json(res,200,await operations.payments.webhook(Buffer.concat(parts),req.headers['x-paystack-signature']));return;}const raw=cookie(req);let session=service.session(raw);const setSession=token=>{const age=Math.floor((service.session(token).expires_at-service.now())/1000);res.setHeader('Set-Cookie',`pharmaideia_session=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${config.tls?'; Secure':''}`);};
+   if(api){const raw=cookie(req);let session=service.apiSession(raw,req.socket.remoteAddress);if(req.method==='POST'&&route==='/api/v1/payments/webhook'){const parts=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>20000)throw new ApiError(413,'BODY_TOO_LARGE');parts.push(chunk);}json(res,200,await operations.payments.webhook(Buffer.concat(parts),req.headers['x-paystack-signature']));return;}const setSession=token=>{const age=Math.floor((service.session(token).expires_at-service.now())/1000);res.setHeader('Set-Cookie',`pharmaideia_session=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${age}${config.tls?'; Secure':''}`);};
     if(req.method==='GET'&&route==='/api/v1/health'){service.db.prepare('SELECT 1').get();json(res,200,{status:'ok',mode:service.config.mode,publicActivation:false});return;}
     if(req.method==='GET'&&route==='/api/v1/session'){if(!session){const token=service.createSession();setSession(token);session=service.session(token);}json(res,200,service.snapshot(session));return;}
     let body=null;if(!['GET','HEAD'].includes(req.method)){if(req.headers.origin!==origin)throw new ApiError(403,'ORIGIN_DENIED');if(!session)throw new ApiError(401,'SESSION_EXPIRED');service.checkCsrf(raw,req.headers['x-csrf-token']);if(/^\/api\/v1\/academic\/resources\/[a-f0-9-]{36}\/file$/.test(route)){const user=service.requireUser(session);service.requireLevel(session,user.level,true);service.rate('resource-upload-http:'+user.id,10,3600000);}body=await readBody(req,/^\/api\/v1\/academic\/resources\/[a-f0-9-]{36}\/file$/.test(route)?1500000:16384);}
@@ -65,10 +70,22 @@ export async function startBackend(config,{port=0,logger=()=>{}}={}){
    else if(route.startsWith('/admin')){const session=service.session(cookie(req));try{service.requireAdmin(session);}catch{res.writeHead(302,{Location:'/access/','Cache-Control':'no-store'});res.end();return;}root=path.join(repository,'backend/ui');relative=route==='/admin'||route==='/admin/'?'admin.html':route.slice('/admin/'.length);}
    else{root=path.join(repository,'student-pwa');relative=route==='/'?'index.html':decodeURIComponent(route.slice(1));}
    if(root.endsWith('/ui')&&!(route.startsWith('/access/')?['access.html','access.mjs','api.mjs','ui.css','bridge.mjs']:['admin.html','admin.mjs','api.mjs','ui.css']).includes(relative))throw new ApiError(404,'NOT_FOUND');
-   if(relative.split('/').some(p=>p.startsWith('.')||p==='..')||relative.includes('\\'))throw new ApiError(404,'NOT_FOUND');const file=path.resolve(root,relative);if(!file.startsWith(root+path.sep))throw new ApiError(404,'NOT_FOUND');const real=await fs.realpath(file).catch(()=>null);if(!real||!real.startsWith(root+path.sep))throw new ApiError(404,'NOT_FOUND');const stat=await fs.stat(file);if(!stat.isFile())throw new ApiError(404,'NOT_FOUND');let bytes=await fs.readFile(file);if(root.endsWith('student-pwa')&&relative==='index.html')bytes=Buffer.from(bytes.toString().replace('<html lang="en">','<html lang="en" data-account-service="controlled">').replace('</head>','<script type="module" src="/access/bridge.mjs"></script></head>'));const headers={'Content-Type':mime[path.extname(file)]??'application/octet-stream','Cache-Control':root.includes('/backend/ui')?'private, no-store':'no-cache','Content-Length':bytes.length};const range=path.extname(file)==='.mp4'?mediaRange(req.headers.range,bytes.length):null;if(path.extname(file)==='.mp4')headers['Accept-Ranges']='bytes';if(range===false){res.writeHead(416,{'Content-Range':`bytes */${bytes.length}`});res.end();return;}if(range){headers['Content-Range']=`bytes ${range.start}-${range.end}/${bytes.length}`;bytes=bytes.subarray(range.start,range.end+1);headers['Content-Length']=bytes.length;}res.writeHead(range?206:200,headers);res.end(req.method==='HEAD'?undefined:bytes);
+   if(relative.split('/').some(p=>p.startsWith('.')||p==='..')||relative.includes('\\'))throw new ApiError(404,'NOT_FOUND');const file=path.resolve(root,relative);if(!file.startsWith(root+path.sep))throw new ApiError(404,'NOT_FOUND');const real=await fs.realpath(file).catch(()=>null);if(!real||!real.startsWith(root+path.sep))throw new ApiError(404,'NOT_FOUND');const stat=await fs.stat(file);if(!stat.isFile())throw new ApiError(404,'NOT_FOUND');
+   const isShell=root.endsWith('student-pwa') && relative==='index.html';
+   const shell=isShell ? Buffer.from((await fs.readFile(file,'utf8')).replace('<html lang="en">','<html lang="en" data-account-service="controlled">').replace('</head>','<script type="module" src="/access/bridge.mjs"></script></head>')) : null;
+   const size=shell?.length ?? stat.size;
+   const headers={'Content-Type':mime[path.extname(file)]??'application/octet-stream','Cache-Control':root.includes('/backend/ui')?'private, no-store':'no-cache','Content-Length':size};
+   const video=path.extname(file)==='.mp4', range=video ? mediaRange(req.headers.range,size) : null;
+   if(video) headers['Accept-Ranges']='bytes';
+   if(range===false){res.writeHead(416,{'Content-Range':`bytes */${size}`});res.end();return;}
+   if(range){headers['Content-Range']=`bytes ${range.start}-${range.end}/${size}`;headers['Content-Length']=range.end-range.start+1;}
+   res.writeHead(range?206:200,headers);
+   if(req.method==='HEAD'||shell) res.end(req.method==='HEAD'?undefined:shell);
+   else await pipeline(createReadStream(real,range?{start:range.start,end:range.end}:{}),res);
+
   }catch(error){const known=error instanceof ApiError;const status=known?error.status:error?.code==='ENOENT'?404:503;logger({requestId,code:known?error.code:'SERVICE_UNAVAILABLE'});if(!res.headersSent)json(res,status,{error:{code:known?error.code:status===404?'NOT_FOUND':'SERVICE_UNAVAILABLE',message:known?error.message:'The service is temporarily unavailable.',requestId}});else res.end();}
  });
  server.requestTimeout=15000;server.headersTimeout=10000;await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(port,'127.0.0.1',resolve);});origin=`${config.tls?'https':'http'}://127.0.0.1:${server.address().port}`;
  const maintenance=setInterval(()=>{try{operations.maintenance();}catch{logger({code:'MAINTENANCE_UNAVAILABLE'});}},5000);maintenance.unref();
- return{service,operations,server,origin,async close(){clearInterval(maintenance);await new Promise(resolve=>server.close(resolve));service.close();}};
+ return{service,operations,server,origin,async close(){metrics.close();clearInterval(maintenance);await new Promise(resolve=>server.close(resolve));service.close();}};
 }

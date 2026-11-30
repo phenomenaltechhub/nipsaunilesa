@@ -1,0 +1,70 @@
+{
+  "node": "v24.19.0",
+  "platform": "linux",
+  "registered": 5006,
+  "distinctWorkloadSessions": 2000,
+  "questionsPerAttempt": 20,
+  "requestedEnduranceSeconds": 300,
+  "metrics": [
+    {
+      "name": "2000 distinct sessions in waves of 500",
+      "requests": 2000,
+      "peakInFlight": 500,
+      "seconds": 2.12,
+      "requestsPerSecond": 945.5,
+      "p50ms": 379,
+      "p95ms": 568,
+      "p99ms": 667,
+      "eventLoopP99ms": 309
+    },
+    {
+      "name": "1000 simultaneous polls",
+      "requests": 1000,
+      "peakInFlight": 1000,
+      "seconds": 1.08,
+      "requestsPerSecond": 923.2,
+      "p50ms": 364,
+      "p95ms": 617,
+      "p99ms": 654,
+      "eventLoopP99ms": 58
+    },
+    {
+      "name": "500 assigned students start, save, replay and submit",
+      "requests": 3500,
+      "peakInFlight": 500,
+      "seconds": 5.99,
+      "requestsPerSecond": 584.6,
+      "p50ms": 476,
+      "p95ms": 1733,
+      "p99ms": 2172,
+      "eventLoopP99ms": 555
+    },
+    {
+      "name": "32 order intents with duplicate create and webhook",
+      "requests": 129,
+      "peakInFlight": 64,
+      "seconds": 0.16,
+      "requestsPerSecond": 828.5,
+      "p50ms": 68,
+      "p95ms": 76,
+      "p99ms": 76,
+      "eventLoopP99ms": 62
+    },
+    {
+      "name": "paced endurance with 500 active sessions",
+      "requests": 15500,
+      "peakInFlight": 500,
+      "seconds": 300.51,
+      "requestsPerSecond": 51.6,
+      "p50ms": 308,
+      "p95ms": 542,
+      "p99ms": 673,
+      "eventLoopP99ms": 11
+    }
+  ],
+  "verifiedPaidOrders": 32,
+  "verifiedMarkedAttempts": 500,
+  "verifiedDuesReceipts": 32,
+  "restoreVerified": true,
+  "peakCombinedRssMiB": 621
+}
