@@ -1,3 +1,4 @@
+import {reviewed, reviewedSlug} from "../reviewed-records";
 export type AnnouncementItem = {
   slug: string;
   title: string;
@@ -14,6 +15,11 @@ export type AnnouncementItem = {
 };
 
 export const announcements: AnnouncementItem[] = [
+  ...reviewed('Announcement','Official Notice','Article').map(r=>({
+    slug:reviewedSlug(r), title:r.content.title, category:r.content.category, summary:r.content.summary,
+    description:r.content.body, date:r.content.date || new Date(r.preparedAt*1000).toISOString().slice(0,10),
+    tone:'green' as const, additionalInfo:[r.content.office,r.content.reference,r.content.credit].filter(Boolean)
+  })),
   {
     slug: "welcome-to-the-new-nipsa-student-resource-hub",
     title: "Welcome to the new NIPSA student resource hub",

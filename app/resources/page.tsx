@@ -1,3 +1,4 @@
+import {reviewed} from "../reviewed-records";
 import EditorialBody from "../components/editorial-body";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -24,6 +25,10 @@ type Resource = {
 };
 
 const resources: Resource[] = [
+  ...reviewed('Academic Resource','Opportunity').map(r=>({
+    title:r.content.title,description:[r.content.summary,r.content.body,r.content.eligibility,r.content.credit].filter(Boolean).join(' · '),
+    category:r.content.category,type:'Guide' as const,href:r.content.resourceUrl||r.content.source,actionLabel:'Open official source'
+  })),
   {
     title: "Study skills guide",
     description: "Practical study-planning and revision support for students looking to strengthen their academic routines and learning habits.",

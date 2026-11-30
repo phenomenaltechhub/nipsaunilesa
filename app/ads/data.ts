@@ -1,3 +1,4 @@
+import {reviewed, reviewedSlug} from "../reviewed-records";
 import { sanitizeAdImage } from "./url-safety";
 
 export type AdvertisementSocialPlatform =
@@ -54,6 +55,12 @@ export const advertisementCategories = [
 ] as const;
 
 export const advertisements: Advertisement[] = [
+  ...reviewed('Student Advertisement').map(r=>({
+    id:reviewedSlug(r),slug:reviewedSlug(r),businessName:r.content.businessName,
+    tier:r.content.tier as Advertisement['tier'],category:r.content.category,
+    description:r.content.body,differentiator:r.content.differentiator,image:r.media[0].src,
+    contactLabel:'Contact advertiser', contactHref:r.content.contactHref,homepageNotification:r.content.homepageNotification
+  })),
   {
     id: "wealthy-treats",
     slug: "wealthy-treats",

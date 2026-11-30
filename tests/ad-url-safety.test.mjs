@@ -18,7 +18,12 @@ function moduleUrl(source) {
 }
 const safetyModule = moduleUrl(readFileSync(new URL('../app/ads/url-safety.ts', import.meta.url), 'utf8'));
 const { validateAdContactUrl, getAdUrlPlatform, sanitizeAdImage } = await import(safetyModule);
+const reviewedSource = readFileSync(new URL('../app/reviewed-records.ts', import.meta.url), 'utf8')
+  .replace("import catalogue from '../content/editorial-records.json';",
+    'const catalogue = '+readFileSync(new URL('../content/editorial-records.json',import.meta.url),'utf8')+';');
+const reviewedModule = moduleUrl(reviewedSource);
 const catalogSource = readFileSync(new URL('../app/ads/data.ts', import.meta.url), 'utf8')
+  .replace('"../reviewed-records"', JSON.stringify(reviewedModule))
   .replace('"./url-safety"', JSON.stringify(safetyModule));
 const { advertisements } = await import(moduleUrl(catalogSource));
 
@@ -96,6 +101,7 @@ test('all current catalog contact links and images remain usable', () => {
 const socialModule = moduleUrl(readFileSync(new URL('../app/components/social-links.tsx', import.meta.url), 'utf8'));
 const actionsSource = readFileSync(new URL('../app/ads/ad-action-links.tsx', import.meta.url), 'utf8')
   .replace('"../components/social-links"', JSON.stringify(socialModule))
+  .replace('"../reviewed-records"', JSON.stringify(reviewedModule))
   .replace('"./url-safety"', JSON.stringify(safetyModule));
 const { AdActionLinks } = await import(moduleUrl(actionsSource));
 

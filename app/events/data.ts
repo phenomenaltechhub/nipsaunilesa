@@ -1,3 +1,4 @@
+import {reviewed, reviewedSlug} from "../reviewed-records";
 export type EventLink = {
   label: string;
   href: string;
@@ -54,6 +55,11 @@ function parseEventDate(date: string) {
 }
 
 export const events: EventItem[] = [
+  ...reviewed('Event').map(r=>({
+    slug:reviewedSlug(r),title:r.content.title,category:r.content.category,summary:r.content.summary,
+    description:r.content.body,date:r.content.date,venue:r.content.venue,tone:'green' as const,
+    additionalInfo:[r.content.credit],links:r.content.registration?[{label:'Register',href:r.content.registration,external:true}]:[]
+  })),
   {
     slug: "nipsa-day",
     title: "NIPSA DAY",

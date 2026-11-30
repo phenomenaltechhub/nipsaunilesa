@@ -1,3 +1,4 @@
+import ReviewedMedia from "../../components/reviewed-media";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -170,6 +171,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
             </section>
           </div>
         </section>
+      <ReviewedMedia slug={slug}/>
       </main>
 
       <Footer currentPath="/events" />

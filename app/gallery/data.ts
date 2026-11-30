@@ -1,7 +1,9 @@
+import {reviewed, reviewedSlug} from "../reviewed-records";
 export type GalleryImage = {
   slug: string;
   src: string;
   alt: string;
+  credit?: string;
 };
 
 export type GalleryCollection = {
@@ -16,6 +18,8 @@ export type GalleryImageRecord = GalleryImage & {
 };
 
 export const galleryCollections: GalleryCollection[] = [
+  ...reviewed('Gallery Album').map(r=>({title:r.content.title,description:r.content.body+' · '+r.content.credit,
+    images:r.media.map(m=>({slug:reviewedSlug(r)+'-'+m.src.split('/').pop()!.slice(0,16),src:m.src,alt:m.alt,credit:m.credit}))})),
   {
     title: "100 Level Physics Practical",
     description:

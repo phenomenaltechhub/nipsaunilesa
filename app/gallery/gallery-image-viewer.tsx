@@ -284,6 +284,7 @@ export default function GalleryImageViewer({
                           className="gallery-image"
                         />
                       </button>
+                      {image.credit && <figcaption>{image.credit}</figcaption>}
                     </figure>
                   );
                 })}
