@@ -29,8 +29,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   return createPageMetadata({
-    title: announcement.title,
-    description: announcement.summary,
+    title: announcement.seoTitle || announcement.title,
+    description: announcement.seoDescription || announcement.summary,
     path: `/announcements/${announcement.slug}`,
     type: "article",
   });

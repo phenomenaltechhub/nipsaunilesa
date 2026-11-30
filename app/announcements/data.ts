@@ -2,6 +2,8 @@ import {reviewed, reviewedSlug} from "../reviewed-records";
 export type AnnouncementItem = {
   slug: string;
   title: string;
+  seoTitle?: string;
+  seoDescription?: string;
   category: string;
   summary: string;
   description: string;
@@ -16,7 +18,7 @@ export type AnnouncementItem = {
 
 export const announcements: AnnouncementItem[] = [
   ...reviewed('Announcement','Official Notice','Article').map(r=>({
-    slug:reviewedSlug(r), title:r.content.title, category:r.content.category, summary:r.content.summary,
+    slug:reviewedSlug(r), title:r.content.title, category:r.content.category,seoTitle:r.content.seoTitle,seoDescription:r.content.seoDescription, summary:r.content.summary,
     description:r.content.body, date:r.content.date || new Date(r.preparedAt*1000).toISOString().slice(0,10),
     tone:'green' as const, additionalInfo:[r.content.office,r.content.reference,r.content.credit].filter(Boolean)
   })),

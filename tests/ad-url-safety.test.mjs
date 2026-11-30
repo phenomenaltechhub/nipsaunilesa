@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { createRequire } from 'node:module';
@@ -94,7 +95,14 @@ test('all current catalog contact links and images remain usable', () => {
       assert.equal(validateAdContactUrl(href), href, `${ad.id}: existing contact changed`);
     }
     assert.equal(sanitizeAdImage(ad.image), ad.image, `${ad.id}: existing image rejected`);
-    assert.ok(readFileSync(new URL(`../public${ad.image}`, import.meta.url)).length > 0);
+    if (/^editorial-[a-f0-9]{32}$/.test(ad.id)) {
+      assert.match(ad.image, /^\/ads\/[a-f0-9]{64}\.webp$/);
+      const name = ad.image.slice(5);
+      const bytes = readFileSync(new URL('../content/editorial-derivatives/'+name, import.meta.url));
+      assert.equal(createHash('sha256').update(bytes).digest('hex')+'.webp',name);
+    } else {
+      assert.ok(readFileSync(new URL(`../public${ad.image}`, import.meta.url)).length > 0);
+    }
   }
 });
 

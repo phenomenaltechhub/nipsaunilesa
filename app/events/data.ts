@@ -14,6 +14,8 @@ export type EventSection = {
 export type EventItem = {
   slug: string;
   title: string;
+  seoTitle?: string;
+  seoDescription?: string;
   category: string;
   summary: string;
   description: string;
@@ -56,7 +58,7 @@ function parseEventDate(date: string) {
 
 export const events: EventItem[] = [
   ...reviewed('Event').map(r=>({
-    slug:reviewedSlug(r),title:r.content.title,category:r.content.category,summary:r.content.summary,
+    slug:reviewedSlug(r),title:r.content.title,category:r.content.category,seoTitle:r.content.seoTitle,seoDescription:r.content.seoDescription,summary:r.content.summary,
     description:r.content.body,date:r.content.date,venue:r.content.venue,tone:'green' as const,
     additionalInfo:[r.content.credit],links:r.content.registration?[{label:'Register',href:r.content.registration,external:true}]:[]
   })),
