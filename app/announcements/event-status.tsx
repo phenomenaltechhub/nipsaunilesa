@@ -49,7 +49,7 @@ export default function AnnouncementEventStatus({ eventDate }: { eventDate: stri
   if (!status) return null;
 
   return (
-    <span className="announcement-event-status" data-status={status.toLowerCase()}>
+    <span className="announcement-status announcement-event-status" data-status={status.toLowerCase()}>
       Event status · {status}
     </span>
   );
