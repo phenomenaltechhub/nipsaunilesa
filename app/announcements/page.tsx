@@ -4,6 +4,7 @@ import Header from "../components/site-header";
 import Footer from "../components/site-footer";
 import { BreadcrumbStructuredData } from "../components/seo-json-ld";
 import { announcements, formatPublishedDate } from "./data";
+import AnnouncementEventStatus from "./event-status";
 import { createPageMetadata } from "../seo";
 
 export const metadata: Metadata = createPageMetadata({
@@ -59,6 +60,7 @@ export default function AnnouncementsPage() {
                   </div>
                   <h2 className="announcement-card-title">{announcement.title}</h2>
                   <p>{announcement.summary}</p>
+                  {announcement.eventDate ? <AnnouncementEventStatus eventDate={announcement.eventDate} /> : null}
                   <span className="card-link">Read announcement <Arrow /></span>
                 </article>
               </Link>
