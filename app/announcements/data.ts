@@ -89,7 +89,6 @@ export const announcements: AnnouncementItem[] = [
     eventDate: "1st December 2026",
     eventTime: "11:00AM",
     venue: "Basic Medical Sciences Hall (BMSH)",
-    eventStatus: "Upcoming",
     additionalInfo: [
       "Reach out to the department for enquires",
     ],
