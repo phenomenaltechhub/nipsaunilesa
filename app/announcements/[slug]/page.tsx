@@ -6,6 +6,7 @@ import Footer from "../../components/site-footer";
 import { BreadcrumbStructuredData } from "../../components/seo-json-ld";
 import SharePageButton from "../../components/share-page-button";
 import { announcements, formatPublishedDate, getAnnouncementBySlug } from "../data";
+import AnnouncementEventStatus from "../event-status";
 import { absoluteSiteUrl, createPageMetadata } from "../../seo";
 
 function Arrow() {
@@ -106,7 +107,7 @@ export default async function AnnouncementDetailPage({ params }: { params: Promi
                 <div><dt>Date</dt><dd>{announcement.eventDate}</dd></div>
                 <div><dt>Time</dt><dd>{announcement.eventTime}</dd></div>
                 <div><dt>Venue</dt><dd>{announcement.venue}</dd></div>
-                <div className="orientation-detail-status"><dt>Status</dt><dd>{announcement.eventStatus}</dd></div>
+                <div className="orientation-detail-status"><dt>Event status</dt><dd><AnnouncementEventStatus eventDate={announcement.eventDate ?? ""} /></dd></div>
               </dl>
             </section>
 
