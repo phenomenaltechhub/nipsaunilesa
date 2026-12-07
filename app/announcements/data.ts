@@ -11,8 +11,9 @@ export type AnnouncementItem = {
   institution?: string;
   eventDate?: string;
   eventTime?: string;
+  eventEndDate?: string;
+  eventEndTime?: string;
   venue?: string;
-  eventStatus?: string;
   contentSections?: {
     heading: string;
     paragraphs?: string[];
@@ -78,7 +79,7 @@ export const announcements: AnnouncementItem[] = [
     title: "Departmental Orientation",
     category: "Important notice",
     summary:
-      "An upcoming activity for incoming Pharmacology students, scheduled for 1st December 2026. Additional information will be communicated by the department.",
+      "An activity for incoming Pharmacology students, scheduled for 1st December 2026. Additional information will be communicated by the department.",
     description:
       "The Department of Pharmacology at the University of Ilesa will hold an orientation for incoming students on Tuesday 1st December 2026.",
     publishedAt: "2026-11-22",

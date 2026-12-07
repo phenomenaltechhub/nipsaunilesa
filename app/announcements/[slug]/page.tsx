@@ -107,7 +107,14 @@ export default async function AnnouncementDetailPage({ params }: { params: Promi
                 <div><dt>Date</dt><dd>{announcement.eventDate}</dd></div>
                 <div><dt>Time</dt><dd>{announcement.eventTime}</dd></div>
                 <div><dt>Venue</dt><dd>{announcement.venue}</dd></div>
-                <div className="orientation-detail-status"><dt>Event status</dt><dd><AnnouncementEventStatus eventDate={announcement.eventDate ?? ""} /></dd></div>
+                <div className="orientation-detail-status"><dt>Event status</dt><dd>
+                  <AnnouncementEventStatus
+                    eventDate={announcement.eventDate ?? ""}
+                    eventTime={announcement.eventTime}
+                    eventEndDate={announcement.eventEndDate}
+                    eventEndTime={announcement.eventEndTime}
+                  />
+                </dd></div>
               </dl>
             </section>
 

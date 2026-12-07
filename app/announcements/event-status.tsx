@@ -1,56 +1,50 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  getAnnouncementEventStatus,
+  getNextEventStatusChange,
+  type EventSchedule,
+  type EventStatus,
+} from "./event-status-logic";
 
-type EventStatus = "Upcoming" | "Today" | "Past";
+type AnnouncementEventStatusProps = EventSchedule;
 
-function getLagosDateKey(date: Date) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Lagos",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  return `${values.year}-${values.month}-${values.day}`;
-}
+const statusText: Record<EventStatus, string> = {
+  Upcoming: "event has not started",
+  Ongoing: "event is currently taking place",
+  Concluded: "event has ended",
+};
 
-function getEventDateKey(eventDate: string) {
-  const match = eventDate.trim().match(/^(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+)\s+(\d{4})$/i);
-  if (!match) return null;
-
-  const [, day, monthName, year] = match;
-  const month = new Date(`${monthName} 1, 2000`).getMonth();
-  if (Number.isNaN(month)) return null;
-
-  return `${year}-${String(month + 1).padStart(2, "0")}-${String(Number(day)).padStart(2, "0")}`;
-}
-
-function calculateStatus(eventDate: string, now: Date): EventStatus | null {
-  const eventDateKey = getEventDateKey(eventDate);
-  if (!eventDateKey) return null;
-
-  const todayKey = getLagosDateKey(now);
-  if (eventDateKey < todayKey) return "Past";
-  if (eventDateKey > todayKey) return "Upcoming";
-  return "Today";
-}
-
-export default function AnnouncementEventStatus({ eventDate }: { eventDate: string }) {
+export default function AnnouncementEventStatus(schedule: AnnouncementEventStatusProps) {
   const [status, setStatus] = useState<EventStatus | null>(null);
 
   useEffect(() => {
-    const updateStatus = () => setStatus(calculateStatus(eventDate, new Date()));
+    let timeoutId: number | undefined;
+
+    const updateStatus = () => {
+      const now = new Date();
+      setStatus(getAnnouncementEventStatus(schedule, now));
+      const nextChange = getNextEventStatusChange(schedule, now);
+      if (nextChange !== null) {
+        timeoutId = window.setTimeout(
+          updateStatus,
+          Math.min(Math.max(nextChange - now.getTime(), 1), 2_147_483_647),
+        );
+      }
+    };
+
     updateStatus();
-    const intervalId = window.setInterval(updateStatus, 60_000);
-    return () => window.clearInterval(intervalId);
-  }, [eventDate]);
+    return () => {
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
+  }, [schedule.eventDate, schedule.eventTime, schedule.eventEndDate, schedule.eventEndTime]);
 
   if (!status) return null;
 
   return (
     <span className="announcement-status announcement-event-status" data-status={status.toLowerCase()}>
-      Event status · {status}
+      Event status · {status} — {statusText[status]}
     </span>
   );
 }

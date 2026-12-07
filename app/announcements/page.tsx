@@ -60,7 +60,14 @@ export default function AnnouncementsPage() {
                   </div>
                   <h2 className="announcement-card-title">{announcement.title}</h2>
                   <p>{announcement.summary}</p>
-                  {announcement.eventDate ? <AnnouncementEventStatus eventDate={announcement.eventDate} /> : null}
+                  {announcement.eventDate ? (
+                    <AnnouncementEventStatus
+                      eventDate={announcement.eventDate}
+                      eventTime={announcement.eventTime}
+                      eventEndDate={announcement.eventEndDate}
+                      eventEndTime={announcement.eventEndTime}
+                    />
+                  ) : null}
                   <span className="card-link">Read announcement <Arrow /></span>
                 </article>
               </Link>
