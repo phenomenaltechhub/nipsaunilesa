@@ -1,5 +1,13 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## IndexNow
+
+The GitHub Pages deployment validates the exported sitemap and discovers eligible URLs from the generated HTML files in `out/`. After a successful deployment, it submits those production HTTPS URLs to IndexNow in batches of at most 10,000. It also compares the previous production sitemap with the new export and includes removed sitemap URLs when that comparison succeeds. A successful IndexNow response confirms receipt only; it does not mean a URL has been indexed.
+
+Generate a 256-bit IndexNow key locally with `npm run indexnow -- generate-key`, then add its output as the GitHub repository secret `INDEXNOW_API_KEY` (Settings > Secrets and variables > Actions). Do not commit the key. When configured, the build writes `out/<API_KEY>.txt` with the exact key as its contents; that file is included in the GitHub Pages artifact at the domain root. If the secret is not configured, website deployment continues and IndexNow notifications are skipped.
+
+To validate a completed local export, run `npm run indexnow -- prepare --site-dir out --urls-file indexnow-urls.json --previous-sitemap-url https://nipsaunilesa.com.ng/sitemap.xml`. To submit a prepared URL list independently, set `INDEXNOW_API_KEY` in the environment and run `npm run indexnow -- submit --urls-file indexnow-urls.json`.
+
 ## Getting Started
 
 First, run the development server:

@@ -4,6 +4,7 @@ import Header from "../components/site-header";
 import Footer from "../components/site-footer";
 import { BreadcrumbStructuredData } from "../components/seo-json-ld";
 import { events, getEventTemporalStatus } from "./data";
+import EventTemporalStatus from "./temporal-status";
 import { createPageMetadata } from "../seo";
 
 export const metadata: Metadata = createPageMetadata({
@@ -66,7 +67,7 @@ export default function EventsPage() {
                     <span>{month}</span>
                   </div>
                   <div>
-                    <p className="event-label">{event.category} · {temporalStatus}</p>
+                    <p className="event-label">{event.category} · <EventTemporalStatus date={event.date} initialStatus={temporalStatus} /></p>
                     <h3>{event.title}</h3>
                     <p>{event.summary}</p>
                     <span className="card-link">

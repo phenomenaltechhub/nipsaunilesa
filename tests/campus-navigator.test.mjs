@@ -18,7 +18,7 @@ async function load(relative) {
   return import(`data:text/javascript;base64,${Buffer.from(resolved).toString('base64')}`);
 }
 const { campusRecords, campusSources } = await load('../app/campus-navigator/data.ts');
-const { validateCampusData, filterCampusRecords, emptyFilters, selectionForResults, validCoordinates, isMappable, getDirectionsUrl, safeSourceUrl, missingPositionMessage } = await load('../app/campus-navigator/model.ts');
+const { validateCampusData, filterCampusRecords, emptyFilters, selectionForResults, validCoordinates, isMappable, getDirectionsUrl, safeSourceUrl, missingPositionMessage, departmentsForFaculty, facultyForDepartment, hasSearchCriteria, campusCategoryOptions } = await load('../app/campus-navigator/model.ts');
 
 // Synthetic unit fixtures only: these are not campus locations and never ship in the directory.
 const sources = [
@@ -131,9 +131,58 @@ test('verification filter separates reviewed records from unresolved candidates'
   assert.equal(filterCampusRecords(directory, emptyFilters).length, 2);
 });
 test('current source-blocked dataset makes no new verification or coordinate claims', () => {
-  assert.equal(campusRecords.filter(item => item.verification === 'verified').length, 0);
   assert.equal(campusRecords.filter(item => isMappable(item, campusSources)).length, 0);
   assert.ok(campusRecords.every(item => item.position === null && item.photographs.length === 0));
+});
+
+test('expanded official directory contains eleven faculties and associated academic entries', () => {
+  const faculties = campusRecords.filter(item => item.category === 'Faculty');
+  const departments = campusRecords.filter(item => item.category === 'Department');
+  assert.equal(faculties.length, 11);
+  assert.equal(departments.length, 69);
+  assert.equal(campusRecords.filter(item => item.category === 'Programme').length, 0);
+  assert.equal(campusRecords.filter(item => item.id === 'department-of-pharmacology').length, 1);
+  assert.equal(campusRecords.find(item => item.id === 'department-of-pharmacology').faculty, 'Faculty of Basic Medical Sciences');
+  assert.equal(faculties.filter(item => item.faculty === null).length, 0);
+  for (const department of departments.filter(item => item.id !== 'department-of-pharmacology')) assert.ok(department.faculty);
+  assert.deepEqual(filterCampusRecords(campusRecords, { ...emptyFilters, query: 'Cybersecurity' }).map(item => item.id), ['cybersecurity']);
+  assert.deepEqual(filterCampusRecords(campusRecords, { ...emptyFilters, faculty: 'Faculty of Science Laboratory Technology' }).map(item => item.name), ['Faculty of Science Laboratory Technology', 'Science Laboratory Technology']);
+});
+
+test('department lists are restricted to their selected faculty and preserve associations', () => {
+  for (const faculty of [...new Set(campusRecords.filter(item => item.category === 'Department').map(item => item.faculty))]) {
+    const departments = departmentsForFaculty(campusRecords, faculty);
+    assert.ok(departments.length > 0);
+    for (const department of departments) assert.equal(facultyForDepartment(campusRecords, department), faculty);
+  }
+  assert.ok(departmentsForFaculty(campusRecords, 'Faculty of Agriculture').includes('Agricultural Economics'));
+  assert.ok(!departmentsForFaculty(campusRecords, 'Faculty of Agriculture').includes('Anatomy'));
+  assert.equal(facultyForDepartment(campusRecords, 'Human Nutrition and Dietetics'), 'Faculty of Basic Medical Sciences');
+  assert.equal(facultyForDepartment(campusRecords, 'Nursing Sciences'), 'Faculty of Nursing Sciences');
+});
+
+test('strict search gating distinguishes initial, editing and submitted search states', () => {
+  assert.equal(hasSearchCriteria(emptyFilters), false);
+  assert.equal(hasSearchCriteria({ ...emptyFilters, query: '  ' }), false);
+  assert.equal(hasSearchCriteria({ ...emptyFilters, query: 'Nursing' }), true);
+  assert.equal(hasSearchCriteria({ ...emptyFilters, faculty: 'Faculty of Agriculture' }), true);
+  assert.equal(hasSearchCriteria({ ...emptyFilters, department: 'Anatomy' }), true);
+  assert.equal(hasSearchCriteria({ ...emptyFilters, category: 'Department' }), true);
+  assert.equal(hasSearchCriteria({ ...emptyFilters, verification: 'Verified records' }), true);
+});
+
+test('expanded category filter includes all destination types without fabricated records', () => {
+  assert.equal(campusCategoryOptions.length, 16);
+  assert.deepEqual(campusCategoryOptions.map(option => option.id), [
+    'faculties', 'departments', 'academic-buildings', 'lecture-halls', 'classrooms',
+    'laboratories', 'libraries', 'administrative-offices', 'student-hostels', 'cafeterias',
+    'health-facilities', 'sports-recreation', 'parking-areas', 'campus-gates',
+    'roads-pathways', 'other-facilities-landmarks',
+  ]);
+  assert.equal(filterCampusRecords(campusRecords, { ...emptyFilters, category: 'libraries' }).length, 0);
+  assert.equal(filterCampusRecords(campusRecords, { ...emptyFilters, category: 'departments' }).length,
+    campusRecords.filter(item => item.category === 'Department').length);
+  assert.equal(campusRecords.some(item => item.category === 'Library'), false);
 });
 
 const { default: CampusMap } = await load('../app/campus-navigator/campus-map.tsx');

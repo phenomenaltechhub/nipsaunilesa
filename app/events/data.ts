@@ -28,30 +28,7 @@ export type EventItem = {
   sections?: EventSection[];
 };
 
-function parseEventDate(date: string) {
-  const normalized = date.trim();
-
-  if (!normalized) {
-    return null;
-  }
-
-  const rangeMatch = normalized.match(/^(\d{1,2})\s*[–-]\s*(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
-  if (rangeMatch) {
-    const [, startDay, , monthName, year] = rangeMatch;
-    const startDate = new Date(`${monthName} ${startDay}, ${year}`);
-    return Number.isNaN(startDate.getTime()) ? null : startDate;
-  }
-
-  const singleMatch = normalized.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})$/);
-  if (singleMatch) {
-    const [, day, monthName, year] = singleMatch;
-    const parsed = new Date(`${monthName} ${day}, ${year}`);
-    return Number.isNaN(parsed.getTime()) ? null : parsed;
-  }
-
-  const fallback = new Date(normalized);
-  return Number.isNaN(fallback.getTime()) ? null : fallback;
-}
+export { getEventTemporalStatus, getNextEventTemporalStatusChange } from "./temporal-status-logic";
 
 export const events: EventItem[] = [
   {
@@ -265,13 +242,4 @@ export const events: EventItem[] = [
 
 export function getEventBySlug(slug: string) {
   return events.find((event) => event.slug === slug);
-}
-
-export function getEventTemporalStatus(event: Pick<EventItem, "date">, now = new Date()) {
-  const startDate = parseEventDate(event.date);
-  if (!startDate) {
-    return "Upcoming";
-  }
-
-  return startDate < now ? "Past" : "Upcoming";
 }

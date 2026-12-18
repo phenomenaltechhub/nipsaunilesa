@@ -1,0 +1,29 @@
+[
+  {
+    "id": "university-official",
+    "title": "University of Ilesa official website",
+    "url": "https://www.unilesa.edu.ng/",
+    "kind": "official-university",
+    "lastChecked": "2026-12-18",
+    "access": "reviewed",
+    "evidence": "The official homepage identifies University of Ilesa and links to the official available-programmes and academic information pages."
+  },
+  {
+    "id": "unilesa-admission-program",
+    "title": "University of Ilesa – Available Programmes",
+    "url": "https://unilesa.edu.ng/admission-program",
+    "kind": "official-university",
+    "lastChecked": "2026-12-18",
+    "access": "reviewed",
+    "evidence": "The official 2025/2026 programmes page lists eleven faculties and their available undergraduate programmes."
+  },
+  {
+    "id": "nipsa-about",
+    "title": "NIPSA UNILESA — About the chapter",
+    "url": "https://nipsaunilesa.com.ng/about",
+    "kind": "student-site",
+    "lastChecked": "2026-10-30",
+    "access": "repository-only",
+    "evidence": "The existing repository's About page identifies the University of Ilesa chapter and Department of Pharmacology. This is not independent official-university verification."
+  }
+]

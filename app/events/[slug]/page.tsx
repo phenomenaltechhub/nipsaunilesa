@@ -6,6 +6,7 @@ import Footer from "../../components/site-footer";
 import { BreadcrumbStructuredData } from "../../components/seo-json-ld";
 import SharePageButton from "../../components/share-page-button";
 import { events, getEventBySlug, getEventTemporalStatus } from "../data";
+import EventTemporalStatus from "../temporal-status";
 import { absoluteSiteUrl, createPageMetadata } from "../../seo";
 
 function Arrow() {
@@ -81,7 +82,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ sl
             </div>
             <aside className="page-hero-aside">
               <span className="mini-label">Event status</span>
-              <strong className="big-stat">{temporalStatus}</strong>
+              <strong className="big-stat"><EventTemporalStatus date={event.date} initialStatus={temporalStatus} /></strong>
               <p>{event.status ?? "Details to be confirmed"}</p>
             </aside>
           </div>

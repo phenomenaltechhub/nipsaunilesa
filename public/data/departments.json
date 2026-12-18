@@ -1,0 +1,9 @@
+[
+  {
+    "id": "department-of-pharmacology",
+    "name": "Department of Pharmacology",
+    "facultyId": "faculty-of-basic-medical-sciences",
+    "recordId": "department-of-pharmacology",
+    "programmeIds": ["department-of-pharmacology"]
+  }
+]

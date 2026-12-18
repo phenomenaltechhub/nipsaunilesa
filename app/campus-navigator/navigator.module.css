@@ -189,6 +189,22 @@
   line-height:1.6;
   color:#809483;
 }
+.searchRow {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:7px;
+}
+.searchButton {
+  border:1px solid #237d4d;
+  border-radius:7px;
+  background:#237d4d;
+  color:#fff;
+  padding:0 10px;
+  font-family:inherit;
+  font-size:10px;
+  font-weight:700;
+  cursor:pointer;
+}
 .resultsHeading {
   display:flex;
   align-items:center;

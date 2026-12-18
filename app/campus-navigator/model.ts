@@ -4,6 +4,25 @@ export type DirectoryFilters = { query: string; category: string; faculty: strin
 export const emptyFilters: DirectoryFilters = { query: "", category: "All categories", faculty: "All faculties", department: "All departments", verification: "All records" };
 export const missingPositionMessage = "Exact campus location awaiting verification.";
 
+export const campusCategoryOptions = [
+  { id: "faculties", label: "Faculties", recordCategories: ["Faculty"] },
+  { id: "departments", label: "Departments", recordCategories: ["Department"] },
+  { id: "academic-buildings", label: "Academic buildings", recordCategories: ["Academic building"] },
+  { id: "lecture-halls", label: "Lecture halls", recordCategories: ["Lecture hall"] },
+  { id: "classrooms", label: "Classrooms", recordCategories: ["Classroom"] },
+  { id: "laboratories", label: "Laboratories", recordCategories: ["Laboratory"] },
+  { id: "libraries", label: "Libraries", recordCategories: ["Library"] },
+  { id: "administrative-offices", label: "Administrative offices", recordCategories: ["Administrative office"] },
+  { id: "student-hostels", label: "Student hostels", recordCategories: ["Student hostel"] },
+  { id: "cafeterias", label: "Cafeterias and food outlets", recordCategories: ["Cafeteria"] },
+  { id: "health-facilities", label: "Health facilities", recordCategories: ["Health facility"] },
+  { id: "sports-recreation", label: "Sports and recreational facilities", recordCategories: ["Sports and recreational facility"] },
+  { id: "parking-areas", label: "Parking areas", recordCategories: ["Parking area"] },
+  { id: "campus-gates", label: "Campus gates", recordCategories: ["Campus gate"] },
+  { id: "roads-pathways", label: "Roads and pedestrian pathways", recordCategories: ["Road or pedestrian pathway"] },
+  { id: "other-facilities-landmarks", label: "Other important campus facilities and landmarks", recordCategories: ["Campus landmark", "Campus facility", "Other campus facility"] },
+];
+
 export function safeSourceUrl(value: string) {
   try {
     const url = new URL(value);
@@ -42,9 +61,14 @@ export function getDirectionsUrl(record: CampusRecord, sources: Source[]) {
 
 export function filterCampusRecords(records: CampusRecord[], filters: DirectoryFilters) {
   const query = filters.query.trim().toLocaleLowerCase();
+  const selectedCategory = campusCategoryOptions.find(option =>
+    option.id === filters.category || option.label === filters.category);
+  const categoryMatches = (recordCategory: CampusRecord["category"]) =>
+    filters.category === "All categories" ||
+    (selectedCategory ? (selectedCategory.recordCategories as string[]).includes(recordCategory) : recordCategory === filters.category);
   return records.filter(record =>
     (!query || [record.name, record.description, record.faculty, record.department].filter(Boolean).join(" ").toLocaleLowerCase().includes(query)) &&
-    (filters.category === "All categories" || record.category === filters.category) &&
+    categoryMatches(record.category) &&
     (filters.faculty === "All faculties" || record.faculty === filters.faculty) &&
     (filters.department === "All departments" || record.department === filters.department) &&
     (filters.verification === "All records" || (filters.verification === "Verified records" ? record.verification === "verified" : record.verification === "candidate")),
@@ -53,6 +77,25 @@ export function filterCampusRecords(records: CampusRecord[], filters: DirectoryF
 
 export function selectionForResults(selectedId: string | null, records: CampusRecord[]) {
   return records.some(record => record.id === selectedId) ? selectedId : records[0]?.id ?? null;
+}
+
+export function departmentsForFaculty(records: CampusRecord[], faculty: string) {
+  return [...new Set(records
+    .filter(record => record.category === "Department" && record.faculty === faculty && record.department)
+    .map(record => record.department as string))]
+    .sort((a, b) => a.localeCompare(b));
+}
+
+export function facultyForDepartment(records: CampusRecord[], department: string) {
+  return records.find(record => record.category === "Department" && record.department === department)?.faculty ?? null;
+}
+
+export function hasSearchCriteria(filters: DirectoryFilters) {
+  return !!filters.query.trim() ||
+    filters.category !== "All categories" ||
+    filters.faculty !== "All faculties" ||
+    filters.department !== "All departments" ||
+    filters.verification !== "All records";
 }
 
 export function validateCampusData(records: CampusRecord[], sources: Source[]) {
@@ -67,12 +110,13 @@ export function validateCampusData(records: CampusRecord[], sources: Source[]) {
   for (const record of records) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(record.id) || ids.has(record.id) || !record.name.trim() || !record.description.trim()) errors.push(`Invalid record: ${record.id}`);
     ids.add(record.id);
+    if (record.category === "Department" && (!record.faculty?.trim() || record.department !== record.name)) errors.push(`Department must belong to a faculty: ${record.id}`);
     if (!record.sourceIds.length || record.sourceIds.some(id => !sourceIds.has(id))) errors.push(`Missing sources: ${record.id}`);
     if (record.verification === "verified" && !record.sourceIds.some(id => sources.some(source => source.id === id && source.access === "reviewed" && !!source.evidence))) errors.push(`Unverified entity: ${record.id}`);
     if (record.position && (!isMappable(record, sources) || !validDate(record.position.verifiedOn))) errors.push(`Unverified position: ${record.id}`);
     if (record.position?.usableForDirections && record.position.precision === "university") errors.push(`University point cannot direct to a building: ${record.id}`);
     for (const photo of record.photographs) {
-      if (!/^\/campus-navigator\/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp|avif)$/i.test(photo.src) || !photo.alt || !photo.credit || !photo.license || !sources.some(source => source.id === photo.sourceId && source.access === "reviewed")) errors.push(`Unlicensed or unsafe photograph: ${record.id}`);
+      if (!/^\/(?:campus-navigator\/|images\/(?:buildings|faculties|facilities|landmarks)\/)[A-Za-z0-9_-]+\.(?:jpg|jpeg|png|webp|avif)$/i.test(photo.src) || !photo.alt || !photo.credit || !photo.license || !sources.some(source => source.id === photo.sourceId && source.access === "reviewed")) errors.push(`Unlicensed or unsafe photograph: ${record.id}`);
     }
     for (const landmark of record.landmarks) if (!landmark.name || !landmark.sourceIds.length || landmark.sourceIds.some(id => !sources.some(source => source.id === id && source.access === "reviewed"))) errors.push(`Unverified landmark: ${record.id}`);
   }

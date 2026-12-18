@@ -2,9 +2,26 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import sharp from 'sharp';
+import { getAnnouncementEventStatus, getNextEventStatusChange } from '../app/announcements/event-status-logic.ts';
+import { getEventTemporalStatus, getNextEventTemporalStatusChange } from '../app/events/temporal-status-logic.ts';
 
 const root = resolve('out');
 const site = 'https://nipsaunilesa.com.ng';
+const orientationSchedule = { eventDate: '1st December 2026', eventTime: '11:00AM' };
+assert.equal(getAnnouncementEventStatus(orientationSchedule, new Date('2026-12-01T09:59:59Z')), 'Upcoming');
+assert.equal(getAnnouncementEventStatus(orientationSchedule, new Date('2026-12-01T10:00:00Z')), 'Ongoing');
+assert.equal(getAnnouncementEventStatus(orientationSchedule, new Date('2026-12-01T23:00:00Z')), 'Concluded');
+assert.equal(
+  getNextEventStatusChange(orientationSchedule, new Date('2026-11-30T09:00:00Z')),
+  new Date('2026-12-01T10:00:00Z').getTime(),
+);
+const conventionSchedule = { date: '19–24 October 2026' };
+assert.equal(getEventTemporalStatus(conventionSchedule, new Date('2026-10-24T22:59:59Z')), 'Upcoming');
+assert.equal(getEventTemporalStatus(conventionSchedule, new Date('2026-10-24T23:00:00Z')), 'Past');
+assert.equal(
+  getNextEventTemporalStatusChange(conventionSchedule, new Date('2026-10-24T12:00:00Z')),
+  new Date('2026-10-24T23:00:00Z').getTime(),
+);
 function walk(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
     const path = join(directory, entry.name);
@@ -119,7 +136,6 @@ for (const value of [
   '1st December 2026',
   '11:00AM',
   'Basic Medical Sciences Hall (BMSH)',
-  'Upcoming',
   '/resources#orientation-checklist',
   checklistPdf,
   'info@nipsaunilesa.com.ng',
